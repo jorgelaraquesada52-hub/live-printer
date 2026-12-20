@@ -45,3 +45,15 @@ Nadie puede crear la cuenta por ti, y nunca des tu contraseña en el chat.
   gratis con límite): puede fallar algún día; reintenta Conectar.
 - No compartas tu enlace con desconocidos: cualquiera podría
   conectarlo a otra live.
+
+## Actualizar la impresora (versión animada, 2026-12-20)
+Solo cambian 2 archivos: `index.html` y `server.js`.
+1. Descarga el zip nuevo y descomprímelo en el celular.
+2. En Chrome entra a github.com → tu repo `live-printer`.
+3. Toca **Add file → Upload files**.
+4. Selecciona `index.html` y `server.js` descomprimidos
+   (mismo nombre = reemplaza los viejos).
+5. Abajo toca **Commit changes**.
+6. Espera 1-2 minutos: Render se actualiza solo.
+7. Abre tu enlace de la impresora y recarga la página.
+   Si se ve la versión vieja, cierra la pestaña y ábrela de nuevo.

@@ -1,49 +1,460 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Live Printer — Jorge</title>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Live Printer — Jorge</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#160b06;color:#fff;font-family:system-ui,sans-serif;display:flex;justify-content:center}
-.stage{position:relative;width:min(100vw,56.25vh);aspect-ratio:9/16;overflow:hidden;background:radial-gradient(circle at 50% 85%,#7a2b08,#2a1207 55%,#120702)}
-.fire{position:absolute;bottom:4%;width:34%;height:18%;font-size:15vw;text-align:center;filter:drop-shadow(0 0 25px orange);animation:flick 1s infinite alternate}
-.fire.l{left:-4%}.fire.r{right:-4%}@keyframes flick{from{transform:scale(1)}to{transform:scale(1.06) rotate(-1deg)}}
-h1{position:absolute;top:2%;width:100%;text-align:center;font-size:7vw;margin:0;text-shadow:0 3px 12px #000;z-index:5}
-.printer{position:absolute;top:13%;left:8%;right:8%;height:10%;background:linear-gradient(#5a3a22,#2d1a0e);border-radius:18px;border:4px solid #120a05;box-shadow:0 12px 30px #000;z-index:4}
-.printer:before{content:"";position:absolute;left:5%;right:5%;top:38%;height:12%;background:#0a0502;border-radius:99px}
-.paper{position:absolute;top:19%;left:13%;right:13%;min-height:48%;background:linear-gradient(#fff8e7,#f3e2bb);color:#3a2410;border-radius:6px 6px 18px 18px;padding:7% 6%;text-align:center;transform-origin:top;box-shadow:0 20px 40px #000a;transition:transform .8s}
-.paper.printing{animation:print 1.2s ease}@keyframes print{0%{transform:translateY(-55%) scaleY(.45)}100%{transform:none}}
-.avatar{width:38%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:5px solid #c89b4a;background:#ddd}
-.name{font-size:6vw;font-weight:800;word-break:break-word}.level{font-size:5vw;font-weight:900;letter-spacing:.12em;color:#8a5a12}
-.msg{font-size:4vw;font-style:italic}.paper.legendary{background:linear-gradient(#fff3b0,#e9b949);border:4px solid #fff}
-.panel{position:absolute;left:3%;right:3%;bottom:2%;z-index:10;background:#000c;border:1px solid #ffffff33;border-radius:18px;padding:12px;backdrop-filter:blur(8px)}
-.row{display:flex;gap:8px}.row input{flex:1;min-width:0;padding:12px;border-radius:12px;border:0;font-size:16px}
-button{padding:11px 13px;border:0;border-radius:12px;font-weight:800;background:#ff2d55;color:white}
-.test{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.test button{background:#fff;color:#222;flex:1}
-#status{font-size:13px;margin-top:8px;color:#ffd9a0;min-height:18px}
-.queue{position:absolute;top:8.5%;width:100%;text-align:center;font-size:3.5vw;z-index:5;text-shadow:0 2px 8px #000}
-</style></head><body><main class="stage">
-<h1>🖨️ LIVE PRINTER</h1><div class="queue" id="queue"></div>
-<div class="printer"></div>
-<section class="paper" id="paper"><div class="level" id="level">ESPERANDO</div><img class="avatar" id="avatar" alt=""><div class="name" id="name">Tu foto aquí</div><div class="msg" id="msg">Manda una rosa y sal impreso 🌹</div></section>
-<div class="fire l">🔥</div><div class="fire r">🔥</div>
-<div class="panel"><div class="row"><input id="user" placeholder="@tu_usuario_tiktok" autocomplete="off"><button id="connect">Conectar</button></div>
-<div class="test"><button data-t="rose">🌹 Rosa</button><button data-t="big">🎁 BIG</button><button data-t="legendary">👑 LEGENDARY</button><button data-t="like">❤️ Like</button><button data-t="follow">➕ Follow</button></div>
-<div id="status">Modo prueba listo. Nunca pongas tu contraseña.</div></div></main>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d0503;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+body{display:flex;justify-content:center;align-items:center}
+.stage{position:relative;width:min(100vw,56.25vh);height:min(100dvh,177.78vw);overflow:hidden;background:
+ radial-gradient(120% 55% at 50% 88%,rgba(255,122,26,.38),transparent 60%),
+ radial-gradient(80% 40% at 50% 0%,rgba(255,190,90,.16),transparent 60%),
+ linear-gradient(#2b160b 0 62%,#1c0d06 62% 63%,#3a1d0e 63%,#170a04 100%)}
+/* pared con paneles + suelo con perspectiva */
+.wall{position:absolute;inset:0 0 37% 0;background:
+ repeating-linear-gradient(90deg,transparent 0 18%,rgba(0,0,0,.35) 18% calc(18% + 3px)),
+ repeating-linear-gradient(0deg,transparent 0 24%,rgba(0,0,0,.25) 24% calc(24% + 3px)),
+ linear-gradient(#3a2011,#241207)}
+.floor{position:absolute;left:-20%;right:-20%;bottom:-4%;height:42%;transform:perspective(320px) rotateX(58deg);transform-origin:bottom;background:
+ repeating-linear-gradient(90deg,rgba(0,0,0,.45) 0 3px,transparent 3px 90px),
+ repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 3px,transparent 3px 46px),
+ linear-gradient(#5a3418,#2a1508)}
+.rug{position:absolute;left:16%;right:16%;bottom:3.5%;height:15%;border-radius:50%;background:radial-gradient(ellipse,#8e1f2f 0 55%,#c89b4a 56% 62%,#5e1220 63%);opacity:.85;filter:blur(.4px)}
+.glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 45% at 50% 92%,rgba(255,140,30,.30),transparent 65%);animation:warm 2.6s ease-in-out infinite alternate;z-index:2}
+@keyframes warm{from{opacity:.55}to{opacity:1}}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+h1{position:absolute;top:1.4%;width:100%;text-align:center;font-size:clamp(22px,7.2vw,44px);margin:0;letter-spacing:.04em;text-shadow:0 3px 0 #7a2b08,0 6px 18px #000;z-index:20}
+h1 .dot{color:#ff2d55;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.counters{position:absolute;top:7.2%;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:20}
+.pill{background:rgba(0,0,0,.55);border:1px solid rgba(255,205,130,.55);border-radius:99px;padding:4px 12px;font-weight:800;font-size:clamp(13px,3.8vw,20px);backdrop-filter:blur(4px)}
+.pill b{color:#ffd27a}
+#ranking{position:absolute;top:12%;right:2.5%;z-index:20;background:rgba(0,0,0,.5);border:1px solid rgba(255,205,130,.45);border-radius:14px;padding:7px 10px;min-width:27%;backdrop-filter:blur(4px)}
+#ranking h3{margin:0 0 4px;font-size:clamp(11px,3.2vw,16px);color:#ffd27a;letter-spacing:.08em}
+#ranking div{font-size:clamp(11px,3.4vw,17px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+#ranking .empty{opacity:.65;font-weight:500}
+#queue{position:absolute;top:12%;left:2.5%;z-index:20;display:flex;flex-direction:column;gap:5px}
+#queue .chip{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:3px 10px 3px 3px;font-size:clamp(11px,3.4vw,16px);font-weight:700;animation:chipIn .35s ease}
+#queue img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+@keyframes chipIn{from{transform:translateX(-30px);opacity:0}}
+/* impresora tipo plotter */
+.printer{position:absolute;top:15.5%;left:6%;right:6%;height:11%;z-index:12}
+.rail{position:absolute;left:0;right:0;top:16%;height:14%;border-radius:99px;background:linear-gradient(#d9d9d9,#6d6d6d 55%,#2e2e2e);box-shadow:0 4px 10px #000}
+.rail.b{top:52%}
+.leg{position:absolute;top:8%;width:5.5%;height:92%;border-radius:8px;background:linear-gradient(90deg,#4a2c15,#201106);box-shadow:0 8px 16px #000}
+.leg.l{left:-1%}.leg.r{right:-1%}
+#head{position:absolute;top:2%;left:8%;width:17%;height:62%;border-radius:10px;background:linear-gradient(#3c3c44,#101014);border:2px solid #000;box-shadow:0 8px 18px #000;z-index:3}
+#head:before{content:"";position:absolute;left:50%;top:58%;transform:translateX(-50%);width:34%;height:30%;background:linear-gradient(#ffd27a,#b97b16);border-radius:4px}
+#head:after{content:"";position:absolute;left:18%;top:14%;width:16%;aspect-ratio:1;border-radius:50%;background:#39ff88;box-shadow:0 0 10px #39ff88;animation:blink 1s infinite}
+.slot{position:absolute;left:4%;right:4%;bottom:-6%;height:16%;background:#090402;border-radius:99px;box-shadow:inset 0 3px 8px #000,0 2px 0 rgba(255,210,130,.35)}
+/* papel */
+.paperWrap{position:absolute;top:22%;left:14%;right:14%;height:56%;z-index:10;filter:drop-shadow(0 22px 26px rgba(0,0,0,.65))}
+.paper{position:absolute;inset:0;background:
+ repeating-linear-gradient(0deg,rgba(120,80,20,.045) 0 2px,transparent 2px 5px),
+ linear-gradient(#fffaf0,#f6e7c6 70%,#ecd9ac);color:#3a2410;border-radius:4px 4px 16px 16px;
+ padding:6% 6% 4%;text-align:center;overflow:hidden;transform-origin:top center}
+.paper:before{content:"";position:absolute;inset:10px;border:2px solid rgba(160,110,40,.55);border-radius:10px;pointer-events:none}
+.paper.legendary{background:repeating-linear-gradient(0deg,rgba(120,80,20,.06) 0 2px,transparent 2px 5px),linear-gradient(#fff6c9,#f3c94e 65%,#d99a16);border:3px solid #fff2b0}
+.paper.legendary:before{border-color:rgba(255,255,255,.8)}
+.paper .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 62%);transform:translateX(-120%);pointer-events:none}
+.paper.done .shine{animation:shine 1.1s ease .15s}
+@keyframes shine{to{transform:translateX(120%)}}
+#scan{position:absolute;left:0;right:0;height:5px;top:0;background:linear-gradient(90deg,transparent,#ff9d2e,#fff3c4,#ff9d2e,transparent);box-shadow:0 0 18px 6px rgba(255,150,40,.75);opacity:0;z-index:4}
+.level{font-size:clamp(17px,5.4vw,32px);font-weight:900;letter-spacing:.1em;color:#8a5a12;margin-top:2%}
+.legendary .level{color:#7a4d00;text-shadow:0 1px 0 #fff8}
+.avatarFrame{position:relative;width:52%;margin:4% auto 2%;aspect-ratio:1}
+.avatarFrame .crown{position:absolute;top:-17%;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:clamp(26px,9vw,54px);display:none;filter:drop-shadow(0 4px 6px #0008);z-index:2}
+.legendary .crown{display:block;animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateX(-50%) rotate(6deg) translateY(-6px)}}
+.avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;border:6px solid #c89b4a;background:radial-gradient(circle,#e8dcc2,#b8a888);box-shadow:0 10px 22px rgba(0,0,0,.35)}
+.legendary .avatar{border-color:#fff0a8;box-shadow:0 0 0 4px #d99a16,0 0 34px rgba(255,200,60,.9)}
+.name{font-size:clamp(19px,6.2vw,38px);font-weight:900;word-break:break-word;line-height:1.1}
+.msg{font-size:clamp(14px,4.3vw,25px);font-style:italic;margin-top:2%}
+.coins{display:inline-block;margin-top:3%;background:#3a2410;color:#ffd27a;font-weight:900;border-radius:99px;padding:3px 14px;font-size:clamp(13px,4vw,22px)}
+.idle .paper{animation:sway 3.4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+.idle .avatar{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.045);box-shadow:0 0 0 8px rgba(255,190,80,.35),0 10px 22px rgba(0,0,0,.35)}}
+/* chimeneas */
+.fireplace{position:absolute;bottom:5.5%;width:31%;height:21%;z-index:6}
+.fireplace.l{left:-3%}.fireplace.r{right:-3%}
+.fireplace .box{position:absolute;inset:18% 4% 0;background:linear-gradient(#241207,#120702);border:5px solid #4a2c15;border-bottom:0;border-radius:14px 14px 0 0;overflow:hidden}
+.fireplace .mantel{position:absolute;left:0;right:0;top:10%;height:9%;background:linear-gradient(#6b4020,#331b0a);border-radius:6px;box-shadow:0 6px 12px #000}
+.logs{position:absolute;bottom:4%;left:14%;right:14%;height:16%}
+.logs i{position:absolute;left:0;right:0;height:42%;border-radius:99px;background:linear-gradient(#5a3418,#241106)}
+.logs i:nth-child(2){transform:rotate(9deg);bottom:38%}.logs i:nth-child(1){transform:rotate(-7deg);bottom:0}
+.flame{position:absolute;bottom:13%;left:50%;width:34%;height:62%;transform-origin:50% 100%;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+ background:radial-gradient(50% 60% at 50% 78%,#fff6c9 0 18%,#ffc93c 34%,#ff7a1a 62%,rgba(220,40,0,.0) 78%);filter:blur(1px);
+ animation:flame .55s ease-in-out infinite alternate}
+.flame.f2{width:24%;height:48%;margin-left:-24%;animation-duration:.42s;animation-delay:.12s;opacity:.9}
+.flame.f3{width:24%;height:52%;margin-left:2%;animation-duration:.68s;animation-delay:.25s;opacity:.9}
+@keyframes flame{from{transform:translateX(-50%) scaleY(.88) skewX(-4deg)}to{transform:translateX(-50%) scaleY(1.12) skewX(5deg)}}
+.fireplace .light{position:absolute;inset:-30% -40% 0;background:radial-gradient(50% 60% at 50% 75%,rgba(255,140,30,.5),transparent 70%);animation:warm 1.4s ease-in-out infinite alternate;pointer-events:none}
+/* corazones, burbujas, avisos */
+.heart{position:absolute;bottom:16%;z-index:28;font-size:30px;pointer-events:none;animation:rise 2.6s ease-out forwards;text-shadow:0 3px 8px #000}
+@keyframes rise{to{transform:translateY(-46vh) translateX(var(--dx)) rotate(var(--rot)) scale(1.35);opacity:0}}
+#chats{position:absolute;left:3%;bottom:19%;width:56%;z-index:22;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.bubble{display:flex;gap:7px;align-items:flex-start;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:6px 10px 6px 6px;font-size:clamp(12px,3.8vw,19px);animation:bubbleIn .35s ease;backdrop-filter:blur(4px)}
+.bubble img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.bubble b{color:#ffd27a}
+.bubble.out{opacity:0;transform:translateY(-8px);transition:.4s}
+@keyframes bubbleIn{from{transform:translateY(16px) scale(.92);opacity:0}}
+#toast{position:absolute;top:11.5%;left:50%;transform:translate(-50%,-16px);z-index:26;background:linear-gradient(#ff2d55,#c40f38);border:2px solid #ffd7e0;border-radius:99px;padding:7px 18px;font-weight:900;font-size:clamp(14px,4.4vw,24px);opacity:0;transition:.3s;box-shadow:0 10px 24px #000a;white-space:nowrap;max-width:94%}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#printed{position:absolute;left:3%;bottom:2.2%;z-index:18;display:flex;gap:5px}
+#printed img{width:34px;height:34px;border-radius:8px;object-fit:cover;border:2px solid #ffd27a;animation:chipIn .4s ease}
+#cta{position:absolute;left:0;right:0;bottom:2.4%;z-index:17;text-align:center;font-weight:900;font-size:clamp(16px,5vw,30px);text-shadow:0 3px 12px #000;opacity:0;transition:.4s;pointer-events:none}
+body.live #cta{opacity:1;animation:ctaPulse 1.6s ease-in-out infinite}
+@keyframes ctaPulse{50%{transform:scale(1.06)}}
+/* panel de control */
+.panel{position:absolute;left:3%;right:3%;bottom:2%;z-index:40;background:rgba(8,4,2,.88);border:1px solid rgba(255,205,130,.4);border-radius:18px;padding:12px;backdrop-filter:blur(10px);transition:transform .45s ease,opacity .45s}
+body.live .panel{transform:translateY(130%);opacity:0;pointer-events:none}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0;padding:12px;border-radius:12px;border:0;font-size:16px;background:#fff;color:#222}
+button{padding:11px 13px;border:0;border-radius:12px;font-weight:800;background:#ff2d55;color:#fff;font-size:15px;cursor:pointer}
+button:active{transform:scale(.96)}
+.test{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.test button{background:#fff;color:#222;flex:1 1 30%;padding:10px 4px}
+.test button.alt{background:#ffd27a}
+#status{font-size:13.5px;margin-top:8px;color:#ffd9a0;min-height:18px;line-height:1.35}
+#gear{position:absolute;right:3%;bottom:2%;z-index:41;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.4);font-size:21px;display:none;align-items:center;justify-content:center;opacity:.55}
+body.live #gear{display:flex}
+@media (prefers-reduced-motion:reduce){.flame,.idle .paper,.idle .avatar{animation-duration:3s}}
+</style>
+</head>
+<body>
+<main class="stage idle" id="stage">
+  <div class="wall"></div><div class="floor"></div><div class="rug"></div><div class="glow"></div>
+  <h1>🖨️ LIVE PRINTER <span class="dot">●</span></h1>
+  <div class="counters">
+    <span class="pill">🌹 <b id="roseCount">0</b></span>
+    <span class="pill">❤️ <b id="likeCount">0</b></span>
+    <span class="pill">🖨️ <b id="printCount">0</b></span>
+  </div>
+  <div id="queue"></div>
+  <div id="ranking"><h3>🏆 TOP</h3><div class="empty">Manda un regalo…</div></div>
+  <div id="toast"></div>
+
+  <div class="printer">
+    <div class="leg l"></div><div class="leg r"></div>
+    <div class="rail"></div><div class="rail b"></div>
+    <div id="head"></div><div class="slot"></div>
+  </div>
+
+  <div class="paperWrap" id="paperWrap">
+    <section class="paper" id="paper">
+      <div class="level" id="level">ESPERANDO</div>
+      <div class="avatarFrame"><span class="crown">👑</span><img class="avatar" id="avatar" alt=""></div>
+      <div class="name" id="name">Tu foto aquí</div>
+      <div class="msg" id="msg">Manda una rosa y sal impreso 🌹</div>
+      <div><span class="coins" id="coins" style="display:none"></span></div>
+      <div class="shine"></div><div id="scan"></div>
+    </section>
+  </div>
+
+  <div class="fireplace l"><div class="light"></div><div class="box"><div class="flame"></div><div class="flame f2"></div><div class="flame f3"></div><div class="logs"><i></i><i></i></div></div><div class="mantel"></div></div>
+  <div class="fireplace r"><div class="light"></div><div class="box"><div class="flame"></div><div class="flame f2"></div><div class="flame f3"></div><div class="logs"><i></i><i></i></div></div><div class="mantel"></div></div>
+
+  <div id="chats"></div>
+  <div id="printed"></div>
+  <div id="cta">🌹 Manda una rosa y sal impreso 🌹</div>
+  <canvas id="fx"></canvas>
+
+  <button id="gear" title="Controles">⚙️</button>
+  <div class="panel" id="panel">
+    <div class="row">
+      <input id="user" placeholder="@tu_usuario_tiktok" autocomplete="off">
+      <button id="connect">Conectar</button>
+    </div>
+    <div class="test">
+      <button data-t="rose">🌹 Rosa</button>
+      <button data-t="big">🎁 BIG</button>
+      <button data-t="legendary">👑 LEGENDARY</button>
+      <button data-t="like">❤️ Likes</button>
+      <button data-t="follow">➕ Follow</button>
+      <button data-t="chat">💬 Chat</button>
+      <button class="alt" id="soundBtn">🔊 Sonido</button>
+      <button class="alt" id="liveBtn">📺 Modo live</button>
+      <button class="alt" id="fsBtn">⛶ Pantalla completa</button>
+    </div>
+    <div id="status">Modo prueba listo. Toca Rosa y mira la impresión. Nunca pongas tu contraseña.</div>
+  </div>
+</main>
+
 <script>
-const $=id=>document.getElementById(id), paper=$('paper');let queue=[],busy=false,n=0;
-const demos=[['maria.rosa','https://i.pravatar.cc/300?img=47'],['carlos_rd','https://i.pravatar.cc/300?img=12'],['laura.vip','https://i.pravatar.cc/300?img=32'],['jose_live','https://i.pravatar.cc/300?img=68']];
-function enqueue(x){queue.push(x);$('queue').textContent=queue.length>1?`En fila: ${queue.length}`:'';next()}
-function next(){if(busy||!queue.length)return;busy=true;const x=queue.shift();$('queue').textContent=queue.length?`En fila: ${queue.length}`:'';
-$('level').textContent=x.level;$('name').textContent='@'+x.name;$('msg').textContent=x.msg;$('avatar').src=x.avatar||'';paper.classList.toggle('legendary',x.level.includes('LEGENDARY'));
-paper.classList.remove('printing');void paper.offsetWidth;paper.classList.add('printing');
-try{new AudioContext().resume()}catch(e){}
-setTimeout(()=>{busy=false;next()},x.level.includes('LEGENDARY')?5200:3600)}
-function test(t){const d=demos[n++%demos.length];const map={rose:['🌹 PRINT','¡Gracias por tu rosa!'],big:['🎁 BIG','¡Regalo grande, foto grande!'],legendary:['★ LEGENDARY ★','¡Leyenda de la live! 👑'],like:['❤️ LIKE','Gracias por tu like'],follow:['➕ NUEVO SEGUIDOR','¡Bienvenido/a!']};enqueue({name:d[0],avatar:d[1],level:map[t][0],msg:map[t][1]})}
+const $ = id => document.getElementById(id);
+const stage = $('stage'), paper = $('paper'), wrap = $('paperWrap'), head = $('head'), scan = $('scan');
+let queue = [], busy = false, n = 0, roses = 0, likes = 0, prints = 0, soundOn = true, audioCtx = null;
+const donors = new Map();
+const demos = [
+  ['maria.rosa','https://i.pravatar.cc/300?img=47'],
+  ['carlos_rd','https://i.pravatar.cc/300?img=12'],
+  ['laura.vip','https://i.pravatar.cc/300?img=32'],
+  ['jose_live','https://i.pravatar.cc/300?img=68'],
+  ['ana.sol','https://i.pravatar.cc/300?img=44'],
+  ['pedro.king','https://i.pravatar.cc/300?img=59']
+];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- partículas: brasas siempre + confeti ---------- */
+const cv = $('fx'), ctx = cv.getContext('2d');
+let W = 0, H = 0, embers = [], confetti = [];
+function resize(){ const r = stage.getBoundingClientRect(); W = cv.width = r.width; H = cv.height = r.height; }
+addEventListener('resize', resize); resize();
+function newEmber(){ const side = Math.random() < .5 ? .12 : .88;
+  return {x:(side + (Math.random()-.5)*.14)*W, y:H*.93, r:1+Math.random()*2.6, vy:.5+Math.random()*1.4, vx:(Math.random()-.5)*.7, life:1, decay:.004+Math.random()*.008}; }
+for (let i=0;i<42;i++){ const e=newEmber(); e.y=H*(.55+Math.random()*.4); embers.push(e); }
+function burstConfetti(big){
+  const colors=['#ffd27a','#ff2d55','#fff3c4','#ff9d2e','#7CFC9A','#6ecbff'];
+  const total = big ? 190 : 70;
+  for(let i=0;i<total;i++) confetti.push({x:W/2+(Math.random()-.5)*W*.5,y:H*.3,vx:(Math.random()-.5)*9,vy:-4-Math.random()*7,g:.24,w:5+Math.random()*7,h:8+Math.random()*8,rot:Math.random()*6.28,vr:(Math.random()-.5)*.35,c:colors[i%colors.length],life:1});
+}
+(function loop(){
+  ctx.clearRect(0,0,W,H);
+  embers = embers.filter(e=>e.life>0);
+  while(embers.length<46) embers.push(newEmber());
+  for(const e of embers){ e.x+=e.vx+Math.sin(e.y*.02)*.5; e.y-=e.vy; e.life-=e.decay;
+    ctx.globalAlpha=Math.max(e.life,0)*.9; ctx.fillStyle='#ffb347';
+    ctx.shadowColor='#ff7a1a'; ctx.shadowBlur=9;
+    ctx.beginPath(); ctx.arc(e.x,e.y,e.r,0,6.29); ctx.fill(); }
+  ctx.shadowBlur=0;
+  confetti = confetti.filter(p=>p.life>0 && p.y<H+30);
+  for(const p of confetti){ p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.vx*=.99; p.rot+=p.vr; p.life-=.006;
+    ctx.save(); ctx.globalAlpha=Math.max(p.life,0); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+    ctx.fillStyle=p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); }
+  ctx.globalAlpha=1;
+  requestAnimationFrame(loop);
+})();
+
+/* ---------- sonido (WebAudio, sin archivos) ---------- */
+function ac(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function printerSound(ms){
+  if(!soundOn) return;
+  try{
+    const a=ac(), t=a.currentTime, dur=ms/1000;
+    const buf=a.createBuffer(1,a.sampleRate*dur,a.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*.5;
+    const src=a.createBufferSource(); src.buffer=buf;
+    const bp=a.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=900; bp.Q.value=.7;
+    const g=a.createGain(); g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(.14,t+.08);
+    g.gain.setValueAtTime(.14,t+dur-.15); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    const lfo=a.createOscillator(), lg=a.createGain();
+    lfo.frequency.value=7; lg.gain.value=420; lfo.connect(lg); lg.connect(bp.frequency);
+    src.connect(bp); bp.connect(g); g.connect(a.destination);
+    src.start(); lfo.start(); src.stop(t+dur); lfo.stop(t+dur);
+  }catch(e){}
+}
+function fanfare(){
+  if(!soundOn) return;
+  try{ const a=ac(), notes=[523,659,784,1047];
+    notes.forEach((f,i)=>{ const o=a.createOscillator(), g=a.createGain(), t=a.currentTime+i*.13;
+      o.type='triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.22,t+.03);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.5);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+.55); });
+  }catch(e){}
+}
+function pop(){
+  if(!soundOn) return;
+  try{ const a=ac(), o=a.createOscillator(), g=a.createGain(), t=a.currentTime;
+    o.type='sine'; o.frequency.setValueAtTime(620,t); o.frequency.exponentialRampToValueAtTime(980,t+.09);
+    g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.0001,t+.14);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+.16); }catch(e){}
+}
+
+/* ---------- interacción visual ---------- */
+function hearts(count){
+  const icons=['❤️','💖','💗','🩷','🧡'];
+  for(let i=0;i<count;i++){
+    const h=document.createElement('div'); h.className='heart';
+    h.textContent=icons[Math.floor(Math.random()*icons.length)];
+    h.style.left=(8+Math.random()*80)+'%';
+    h.style.fontSize=(20+Math.random()*26)+'px';
+    h.style.setProperty('--dx',((Math.random()-.5)*130)+'px');
+    h.style.setProperty('--rot',((Math.random()-.5)*70)+'deg');
+    h.style.animationDelay=(Math.random()*.5)+'s';
+    stage.appendChild(h); setTimeout(()=>h.remove(),3400);
+  }
+}
+function chatBubble(name, avatar, text){
+  const box=$('chats'), b=document.createElement('div'); b.className='bubble';
+  const img=document.createElement('img'); img.src=avatar||''; img.alt='';
+  const span=document.createElement('span');
+  const bold=document.createElement('b'); bold.textContent='@'+name+' ';
+  span.append(bold, document.createTextNode(text));
+  b.append(img,span); box.appendChild(b);
+  while(box.children.length>3) box.firstChild.remove();
+  setTimeout(()=>{ b.classList.add('out'); setTimeout(()=>b.remove(),450); },4200);
+}
+let toastTimer=null;
+function toast(text){
+  const t=$('toast'); t.textContent=text; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3400);
+}
+function renderRanking(){
+  const top=[...donors.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const medals=['🥇','🥈','🥉'];
+  $('ranking').innerHTML='<h3>🏆 TOP</h3>'+(top.length
+    ? top.map(([name,coins],i)=>`<div>${medals[i]} @${name} · ${coins}🪙</div>`).join('')
+    : '<div class="empty">Manda un regalo…</div>');
+}
+function renderQueue(){
+  $('queue').innerHTML=queue.slice(0,4).map(x=>
+    `<div class="chip"><img src="${x.avatar||''}" alt="">@${x.name}</div>`).join('')
+    +(queue.length>4?`<div class="chip">+${queue.length-4} en fila</div>`:'');
+}
+function addPrinted(avatar){
+  if(!avatar) return;
+  const img=document.createElement('img'); img.src=avatar; img.alt='';
+  const box=$('printed'); box.appendChild(img);
+  while(box.children.length>6) box.firstChild.remove();
+}
+
+/* ---------- impresión animada ---------- */
+function enqueue(x){
+  if(x.coins){ donors.set(x.name,(donors.get(x.name)||0)+x.coins); renderRanking(); }
+  if(x.kind==='rose' || x.level.includes('PRINT')){ roses++; $('roseCount').textContent=roses; }
+  queue.push(x); renderQueue(); next();
+}
+async function next(){
+  if(busy || !queue.length) return;
+  busy=true; stage.classList.remove('idle');
+  const x=queue.shift(); renderQueue();
+  const legendary=x.level.includes('LEGENDARY');
+  const small=x.kind==='follow';
+  const printMs=legendary?3400:small?1700:2400;
+
+  $('level').textContent=x.level;
+  $('name').textContent='@'+x.name;
+  $('msg').textContent=x.msg||'';
+  const av=$('avatar'); av.removeAttribute('src'); if(x.avatar) av.src=x.avatar;
+  const coinsEl=$('coins');
+  if(x.coins){ coinsEl.style.display='inline-block'; coinsEl.textContent='🪙 '+x.coins+' monedas'; }
+  else coinsEl.style.display='none';
+  paper.classList.toggle('legendary',legendary);
+  paper.classList.remove('done');
+
+  /* papel entra escondido tras la ranura y sale poco a poco, a tirones */
+  wrap.getAnimations().forEach(a=>a.cancel());
+  paper.getAnimations().forEach(a=>a.cancel());
+  head.getAnimations().forEach(a=>a.cancel());
+  scan.getAnimations().forEach(a=>a.cancel());
+
+  wrap.animate([
+    {transform:'translateY(-64%)',opacity:.96},
+    {transform:'translateY(-48%)',offset:.28},
+    {transform:'translateY(-30%)',offset:.55},
+    {transform:'translateY(-13%)',offset:.8},
+    {transform:'translateY(0)',opacity:1}
+  ],{duration:printMs,easing:'steps(14,end)',fill:'forwards'});
+
+  /* la foto se revela línea por línea */
+  paper.animate([
+    {clipPath:'inset(0 0 100% 0)'},
+    {clipPath:'inset(0 0 62% 0)',offset:.35},
+    {clipPath:'inset(0 0 28% 0)',offset:.7},
+    {clipPath:'inset(0 0 0% 0)'}
+  ],{duration:printMs,easing:'steps(22,end)',fill:'forwards'});
+
+  /* cabezal de lado a lado + línea de escaneo bajando */
+  head.animate([
+    {left:'6%'},{left:'76%'},{left:'10%'},{left:'72%'},{left:'14%'},{left:'66%'},{left:'38%'}
+  ],{duration:printMs,easing:'ease-in-out',fill:'forwards'});
+  scan.animate([
+    {top:'0%',opacity:1},{top:'96%',opacity:1},{top:'100%',opacity:0}
+  ],{duration:printMs,easing:'steps(22,end)',fill:'forwards'});
+
+  printerSound(printMs);
+  await wait(printMs);
+
+  paper.classList.add('done');
+  prints++; $('printCount').textContent=prints;
+  addPrinted(x.avatar);
+  if(legendary){ burstConfetti(true); hearts(14); fanfare(); toast('👑 ¡LEGENDARY! @'+x.name); }
+  else if(x.kind==='big'){ burstConfetti(false); pop(); }
+  else pop();
+
+  await wait(legendary?4200:small?2000:3000);
+
+  /* el papel cae y deja sitio al siguiente */
+  if(queue.length){
+    await wrap.animate([
+      {transform:'translateY(0) rotate(0deg)',opacity:1},
+      {transform:'translateY(46%) rotate(3deg)',opacity:0}
+    ],{duration:520,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});
+  }
+  busy=false;
+  if(!queue.length) stage.classList.add('idle');
+  next();
+}
+
+/* ---------- eventos (reales y de prueba) ---------- */
+function onLike(name, avatar, count){
+  likes+=count||1; $('likeCount').textContent=likes;
+  hearts(Math.min(3+(count||1),16));
+}
+function onChat(name, avatar, text){ chatBubble(name,avatar,text); }
+function onFollow(name, avatar){
+  toast('➕ ¡Nuevo seguidor! @'+name); hearts(6);
+  enqueue({name,avatar,kind:'follow',level:'➕ NUEVO SEGUIDOR',msg:'¡Bienvenido/a a la live! 🎉',coins:0});
+}
+function onShare(name){ toast('🔁 @'+name+' compartió la live'); hearts(5); }
+
+function test(t){
+  ac(); /* desbloquea el audio con el toque */
+  const d=demos[n++%demos.length];
+  if(t==='rose') enqueue({name:d[0],avatar:d[1],kind:'rose',level:'🌹 PRINT',msg:'¡Gracias por tu rosa! 🌹',coins:1});
+  if(t==='big') enqueue({name:d[0],avatar:d[1],kind:'big',level:'🎁 BIG',msg:'¡Regalo grande, foto grande! 🎁',coins:50});
+  if(t==='legendary') enqueue({name:d[0],avatar:d[1],kind:'legendary',level:'★ LEGENDARY ★',msg:'¡Leyenda de la live! 👑',coins:500});
+  if(t==='like') onLike(d[0],d[1],12);
+  if(t==='follow') onFollow(d[0],d[1]);
+  if(t==='chat') onChat(d[0],d[1],['¡Hola! 🙌','Quiero salir impreso 🌹','¡Qué bonita la fogata! 🔥','Saludos desde la live ❤️'][n%4]);
+}
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>test(b.dataset.t));
+
+/* ---------- controles ---------- */
+$('soundBtn').onclick=e=>{ soundOn=!soundOn; e.target.textContent=soundOn?'🔊 Sonido':'🔇 Silencio'; if(soundOn) pop(); };
+$('liveBtn').onclick=()=>{ document.body.classList.add('live'); toast('📺 Modo live: toca ⚙️ para volver'); };
+$('gear').onclick=()=>document.body.classList.remove('live');
+$('fsBtn').onclick=()=>{ const el=document.documentElement;
+  if(document.fullscreenElement) document.exitFullscreen();
+  else if(el.requestFullscreen) el.requestFullscreen().catch(()=>{}); };
+
+/* ---------- conexión real ---------- */
 let es=null;
-// Mantiene despierto el hosting gratis mientras la página está abierta (Render duerme a los 15 min sin tráfico).
-setInterval(()=>{fetch('/health').catch(()=>{})},4*60*1000);
-$('connect').onclick=async()=>{const u=$('user').value.trim().replace(/^@/,'');if(!u)return $('status').textContent='Escribe tu usuario de TikTok.';
-$('status').textContent='Conectando con @'+u+'… debes estar EN LIVE.';
-try{if(es)es.close();es=new EventSource('/events');es.onmessage=e=>{const x=JSON.parse(e.data);if(x.type==='print')enqueue(x);if(x.type==='status')$('status').textContent=x.msg};
-const r=await fetch('/connect?user='+encodeURIComponent(u));const j=await r.json();if(!r.ok)throw new Error(j.error||'No conectó');
-$('status').textContent='✅ Conectado a @'+u+'. Esperando regalos…';
-}catch(e){$('status').textContent='⚠️ '+e.message+' — Si abriste solo el archivo, usa el servidor (ver README). El modo prueba sí funciona.'}};
-</script></body></html>
+setInterval(()=>{ fetch('/health').catch(()=>{}); },4*60*1000); /* Render gratis duerme a los 15 min */
+$('connect').onclick=async()=>{
+  ac();
+  const u=$('user').value.trim().replace(/^@/,'');
+  if(!u) return $('status').textContent='Escribe tu usuario de TikTok.';
+  $('status').textContent='Conectando con @'+u+'… debes estar EN LIVE.';
+  try{
+    if(es) es.close();
+    es=new EventSource('/events');
+    es.onmessage=e=>{
+      const x=JSON.parse(e.data);
+      if(x.type==='print') enqueue(x);
+      else if(x.type==='like') onLike(x.name,x.avatar,x.count);
+      else if(x.type==='chat') onChat(x.name,x.avatar,x.text);
+      else if(x.type==='follow') onFollow(x.name,x.avatar);
+      else if(x.type==='share') onShare(x.name);
+      else if(x.type==='status') $('status').textContent=x.msg;
+    };
+    const r=await fetch('/connect?user='+encodeURIComponent(u));
+    const j=await r.json();
+    if(!r.ok) throw new Error(j.error||'No conectó');
+    $('status').textContent='✅ Conectado a @'+u+'. Esperando regalos…';
+    toast('✅ Conectado a @'+u);
+    setTimeout(()=>document.body.classList.add('live'),900); /* pantalla limpia para la live */
+  }catch(e){
+    $('status').textContent='⚠️ '+e.message+' — El modo prueba sí funciona.';
+  }
+};
+renderRanking();
+</script>
+</body>
+</html>

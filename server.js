@@ -10,9 +10,9 @@ let conn = null;
 const send = obj => { const s = `data: ${JSON.stringify(obj)}\n\n`; clients.forEach(c => c.write(s)); };
 
 function levelFromCoins(coins) {
-  if (coins >= 100) return '★ LEGENDARY ★';
-  if (coins >= 10) return '🎁 BIG';
-  return '🌹 PRINT';
+  if (coins >= 100) return { level: '★ LEGENDARY ★', kind: 'legendary' };
+  if (coins >= 10) return { level: '🎁 BIG', kind: 'big' };
+  return { level: '🌹 PRINT', kind: 'rose' };
 }
 function userOf(d) {
   const u = d.user || d;
@@ -33,11 +33,17 @@ async function connectLive(username) {
     // Regalos en racha: imprimir solo al terminar la racha (repeatEnd) para no duplicar.
     if (d.giftType === 1 && !d.repeatEnd) return;
     const coins = (d.giftDetails?.diamondCount ?? d.diamondCount ?? 1) * (d.repeatCount || 1);
-    send({ type: 'print', ...userOf(d), level: levelFromCoins(coins), msg: `¡Gracias por tu ${d.giftDetails?.giftName || 'regalo'}!` });
+    send({ type: 'print', ...userOf(d), ...levelFromCoins(coins), coins, msg: `¡Gracias por tu ${d.giftDetails?.giftName || 'regalo'}!` });
   });
-  conn.on(WebcastEvent.LIKE, d => send({ type: 'print', ...userOf(d), level: '❤️ LIKE', msg: 'Gracias por tu like' }));
-  conn.on(WebcastEvent.SOCIAL, d => { if ((d.displayType || '').includes('follow')) send({ type: 'print', ...userOf(d), level: '➕ NUEVO SEGUIDOR', msg: '¡Bienvenido/a!' }); });
-  conn.on(WebcastEvent.CHAT, d => send({ type: 'status', msg: `@${userOf(d).name}: ${d.comment || ''}` }));
+  // Likes: corazones en pantalla, NO imprimen (si no, la cola se satura).
+  conn.on(WebcastEvent.LIKE, d => send({ type: 'like', ...userOf(d), count: d.likeCount || 1 }));
+  conn.on(WebcastEvent.SOCIAL, d => {
+    const t = d.displayType || '';
+    if (t.includes('follow')) send({ type: 'follow', ...userOf(d) });
+    else if (t.includes('share')) send({ type: 'share', ...userOf(d) });
+  });
+  // Comentarios: burbujas flotantes con foto y texto.
+  conn.on(WebcastEvent.CHAT, d => send({ type: 'chat', ...userOf(d), text: String(d.comment || '').slice(0, 90) }));
   conn.on('disconnected', () => send({ type: 'status', msg: 'Desconectado del LIVE.' }));
   conn.on('error', e => send({ type: 'status', msg: 'Error: ' + (e?.message || e) }));
   await conn.connect(); // falla si el usuario no está en live
