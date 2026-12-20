@@ -1,70 +1,4 @@
-/* ---------- conexión real: estado, registro y ajustes ---------- */
-let es=null;
-setInterval(()=>{ fetch('/health').catch(()=>{}); },4*60*1000);
-const STATE_LABEL={desconectado:'⚪ Desconectado',conectando:'🟡 Conectando…',conectado:'🟢 Conectado',reconectando:'🟡 Reconectando…',error:'🔴 Error'};
-function showState(x){
-  $('stateDot').className=x.state||'';
-  $('stateText').textContent=(STATE_LABEL[x.state]||x.state)+(x.user?' · @'+x.user:'');
-  if(x.msg) $('status').textContent=x.msg;
-}
-function addLog(x){
-  const box=$('eventLog'); if(!box) return;
-  if(box.firstChild && box.firstChild.textContent.startsWith('Registro:')) box.innerHTML='';
-  const d=document.createElement('div');
-  const hora=new Date(x.at||Date.now()).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  d.textContent=hora+' · '+x.kind+(x.name?' @'+x.name:'')+(x.detail?' · '+x.detail:'');
-  box.prepend(d);
-  while(box.children.length>30) box.lastChild.remove();
-}
-function applySettings(st){
-  if(!st) return;
-  $('bigCoins').value=st.big; $('legendaryCoins').value=st.legendary;
-  const tiers=document.querySelectorAll('#tierMenu .tCoins');
-  if(tiers[1]) tiers[1].textContent='🪙 '+st.big;
-  if(tiers[2]) tiers[2].textContent='🪙 '+st.legendary;
-}
-function openEvents(){
-  if(es) return;
-  es=new EventSource('/events');
-  es.onmessage=e=>{
-    const x=JSON.parse(e.data);
-    if(x.type==='print') enqueue(x);
-    else if(x.type==='like') onLike(x.name,x.avatar,x.count);
-    else if(x.type==='chat') onChat(x.name,x.avatar,x.text);
-    else if(x.type==='follow') onFollow(x.name,x.avatar);
-    else if(x.type==='share') onShare(x.name);
-    else if(x.type==='status') showState(x);
-    else if(x.type==='settings') applySettings(x.settings);
-    else if(x.type==='log') addLog(x);
-  };
-  es.onerror=()=>{ /* EventSource reintenta solo; el estado real llega por SSE */ };
-}
-openEvents();
-$('connect').onclick=async()=>{
-  ac(); openEvents();
-  const u=$('user').value.trim().replace(/^@/,'');
-  if(!u) return $('status').textContent='Escribe tu usuario de TikTok.';
-  showState({state:'conectando',user:u,msg:'Conectando con @'+u+'… debes estar EN LIVE. Si se cae, reintenta solo.'});
-  try{
-    const r=await fetch('/connect?user='+encodeURIComponent(u));
-    const j=await r.json();
-    if(!r.ok) throw new Error(j.error||'No conectó');
-    setTimeout(()=>{ if($('stateDot').className==='conectado') document.body.classList.add('live'); },1200);
-  }catch(e){ showState({state:'error',user:u,msg:'⚠️ '+e.message+' — El modo prueba sí funciona.'}); }
-};
-$('disconnectBtn').onclick=async()=>{
-  try{ await fetch('/disconnect'); }catch(e){}
-  showState({state:'desconectado',msg:'Desconectado a mano. El modo prueba sigue funcionando.'});
-};
-$('settingsBtn').onclick=async()=>{
-  const big=$('bigCoins').value, legendary=$('legendaryCoins').value;
-  try{
-    const r=await fetch('/settings?big='+encodeURIComponent(big)+'&legendary='+encodeURIComponent(legendary));
-    const j=await r.json(); applySettings(j.settings);
-    $('status').textContent='Ajustes guardados: Big desde '+j.settings.big+' monedas, Legendary VIP desde '+j.settings.legendary+'.';
-  }catch(e){ $('status').textContent='No se pudieron guardar los ajustes.'; }
-};
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -924,35 +858,71 @@ $('fsBtn').onclick=()=>{ const el=document.documentElement;
   if(document.fullscreenElement) document.exitFullscreen();
   else if(el.requestFullscreen) el.requestFullscreen().catch(()=>{}); };
 
-/* ---------- conexión real ---------- */
+/* ---------- conexión real: estado, registro y ajustes ---------- */
 let es=null;
 setInterval(()=>{ fetch('/health').catch(()=>{}); },4*60*1000);
+const STATE_LABEL={desconectado:'⚪ Desconectado',conectando:'🟡 Conectando…',conectado:'🟢 Conectado',reconectando:'🟡 Reconectando…',error:'🔴 Error'};
+function showState(x){
+  $('stateDot').className=x.state||'';
+  $('stateText').textContent=(STATE_LABEL[x.state]||x.state)+(x.user?' · @'+x.user:'');
+  if(x.msg) $('status').textContent=x.msg;
+}
+function addLog(x){
+  const box=$('eventLog'); if(!box) return;
+  if(box.firstChild && box.firstChild.textContent.startsWith('Registro:')) box.innerHTML='';
+  const d=document.createElement('div');
+  const hora=new Date(x.at||Date.now()).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  d.textContent=hora+' · '+x.kind+(x.name?' @'+x.name:'')+(x.detail?' · '+x.detail:'');
+  box.prepend(d);
+  while(box.children.length>30) box.lastChild.remove();
+}
+function applySettings(st){
+  if(!st) return;
+  $('bigCoins').value=st.big; $('legendaryCoins').value=st.legendary;
+  const tiers=document.querySelectorAll('#tierMenu .tCoins');
+  if(tiers[1]) tiers[1].textContent='🪙 '+st.big;
+  if(tiers[2]) tiers[2].textContent='🪙 '+st.legendary;
+}
+function openEvents(){
+  if(es) return;
+  es=new EventSource('/events');
+  es.onmessage=e=>{
+    const x=JSON.parse(e.data);
+    if(x.type==='print') enqueue(x);
+    else if(x.type==='like') onLike(x.name,x.avatar,x.count);
+    else if(x.type==='chat') onChat(x.name,x.avatar,x.text);
+    else if(x.type==='follow') onFollow(x.name,x.avatar);
+    else if(x.type==='share') onShare(x.name);
+    else if(x.type==='status') showState(x);
+    else if(x.type==='settings') applySettings(x.settings);
+    else if(x.type==='log') addLog(x);
+  };
+  es.onerror=()=>{ /* EventSource reintenta solo; el estado real llega por SSE */ };
+}
+openEvents();
 $('connect').onclick=async()=>{
-  ac();
+  ac(); openEvents();
   const u=$('user').value.trim().replace(/^@/,'');
   if(!u) return $('status').textContent='Escribe tu usuario de TikTok.';
-  $('status').textContent='Conectando con @'+u+'… debes estar EN LIVE.';
+  showState({state:'conectando',user:u,msg:'Conectando con @'+u+'… debes estar EN LIVE. Si se cae, reintenta solo.'});
   try{
-    if(es) es.close();
-    es=new EventSource('/events');
-    es.onmessage=e=>{
-      const x=JSON.parse(e.data);
-      if(x.type==='print') enqueue(x);
-      else if(x.type==='like') onLike(x.name,x.avatar,x.count);
-      else if(x.type==='chat') onChat(x.name,x.avatar,x.text);
-      else if(x.type==='follow') onFollow(x.name,x.avatar);
-      else if(x.type==='share') onShare(x.name);
-      else if(x.type==='status') $('status').textContent=x.msg;
-    };
     const r=await fetch('/connect?user='+encodeURIComponent(u));
     const j=await r.json();
     if(!r.ok) throw new Error(j.error||'No conectó');
-    $('status').textContent='✅ Conectado a @'+u+'.';
-    toast('✅ Conectado a @'+u);
-    setTimeout(()=>document.body.classList.add('live'),900);
-  }catch(e){
-    $('status').textContent='⚠️ '+e.message+' — El modo prueba sí funciona.';
-  }
+    setTimeout(()=>{ if($('stateDot').className==='conectado') document.body.classList.add('live'); },1200);
+  }catch(e){ showState({state:'error',user:u,msg:'⚠️ '+e.message+' — El modo prueba sí funciona.'}); }
+};
+$('disconnectBtn').onclick=async()=>{
+  try{ await fetch('/disconnect'); }catch(e){}
+  showState({state:'desconectado',msg:'Desconectado a mano. El modo prueba sigue funcionando.'});
+};
+$('settingsBtn').onclick=async()=>{
+  const big=$('bigCoins').value, legendary=$('legendaryCoins').value;
+  try{
+    const r=await fetch('/settings?big='+encodeURIComponent(big)+'&legendary='+encodeURIComponent(legendary));
+    const j=await r.json(); applySettings(j.settings);
+    $('status').textContent='Ajustes guardados: Big desde '+j.settings.big+' monedas, Legendary VIP desde '+j.settings.legendary+'.';
+  }catch(e){ $('status').textContent='No se pudieron guardar los ajustes.'; }
 };
 renderRanking();
 /* corazones ambientales constantes, sin saturar */
