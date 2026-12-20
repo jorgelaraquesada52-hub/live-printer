@@ -43,7 +43,7 @@ header h1 .rose{color:#e11d48}
 .pill b{color:#e11d48}
 
 /* cola y ranking en los laterales, fuera del papel */
-#queue{position:absolute;top:14.5%;left:50%;transform:translateX(-50%);z-index:22;display:flex;gap:1.2cqw;max-width:94%}
+#queue{position:absolute;top:13.6%;left:50%;transform:translateX(-50%);z-index:22;display:flex;gap:1.2cqw;max-width:94%}
 #queue .chip{display:flex;flex:none;align-items:center;gap:1cqw;background:rgba(255,253,246,.96);border:.45cqw solid #e8b36a;border-radius:99px;
  padding:.6cqw 1.6cqw .6cqw .6cqw;font-size:3.1cqw;font-weight:900;color:#5b2a0c;
  box-shadow:0 1.2cqw 2.6cqw rgba(122,66,18,.22);animation:chipIn .35s ease;white-space:nowrap;overflow:hidden}
@@ -81,7 +81,7 @@ header h1 .rose{color:#e11d48}
  background:repeating-linear-gradient(90deg,#4a2408 0 5cqw,#7c3f10 5cqw 10cqw)}
 
 /* ===== máquina plotter en perspectiva ===== */
-.sideRail{position:absolute;top:18.4%;width:3.4%;height:36%;z-index:5;border-radius:99px;
+.sideRail{position:absolute;top:21.6%;width:3.4%;height:33%;z-index:5;border-radius:99px;
  background:linear-gradient(90deg,#f8fafc,#aeb9c8 55%,#77879c);
  box-shadow:0 1.6cqw 3cqw rgba(90,50,10,.4)}
 .sideRail.l{left:8.5%;transform:rotate(13deg);transform-origin:top center}
@@ -89,13 +89,13 @@ header h1 .rose{color:#e11d48}
 .sideRail:after{content:"";position:absolute;left:50%;bottom:-4.5cqw;transform:translateX(-50%);
  width:7.5cqw;height:5cqw;border-radius:1.2cqw;
  background:linear-gradient(180deg,#c47b32,#7c3f10);box-shadow:0 1.6cqw 3cqw rgba(90,50,10,.45)}
-.topRail{position:absolute;top:16.4%;left:9%;right:9%;height:1.5%;z-index:8;border-radius:99px;
+.topRail{position:absolute;top:19.5%;left:9%;right:9%;height:1.5%;z-index:8;border-radius:99px;
  background:linear-gradient(180deg,#ffffff,#aeb9c8 55%,#77879c);box-shadow:0 1cqw 2cqw rgba(90,50,10,.4)}
-.topRail.b{top:18.6%}
-.rollBar{position:absolute;top:17.1%;left:14%;right:14%;height:2.6%;z-index:7;border-radius:99px;
+.topRail.b{top:21.7%}
+.rollBar{position:absolute;top:20.2%;left:14%;right:14%;height:2.6%;z-index:7;border-radius:99px;
  background:repeating-linear-gradient(90deg,#fff6df 0 6cqw,#f3ddae 6cqw 12cqw);
  box-shadow:inset 0 -1.4cqw 2.4cqw rgba(146,92,42,.45),0 1.4cqw 2.8cqw rgba(122,66,18,.35)}
-#head{position:absolute;top:15.1%;left:42%;width:12.5%;height:5.6%;z-index:12;border-radius:2.6cqw;
+#head{position:absolute;top:18.2%;left:42%;width:12.5%;height:5.6%;z-index:12;border-radius:2.6cqw;
  background:linear-gradient(180deg,#3f4652,#171c24 70%);border:.55cqw solid #f3c96b;
  box-shadow:0 2.2cqw 4cqw rgba(60,35,5,.5)}
 #head:before{content:"";position:absolute;left:50%;bottom:-2.6cqw;transform:translateX(-50%);
@@ -105,9 +105,9 @@ header h1 .rose{color:#e11d48}
 @keyframes blink{50%{opacity:.35}}
 
 /* ===== rollo de papel crema continuo hacia la cámara ===== */
-.paperWrap{position:absolute;top:19.6%;left:15%;right:15%;height:62%;z-index:10;
+.paperWrap{position:absolute;top:22.7%;left:13%;right:13%;height:58.5%;perspective:900px;z-index:10;
  filter:drop-shadow(0 5cqw 5.5cqw rgba(90,48,8,.48))}
-.paper{position:absolute;inset:0;color:#4a2410;overflow:hidden;
+.paper{position:absolute;inset:0;color:#4a2410;overflow:hidden;transform:rotateX(5deg);transform-origin:50% 0;transform-style:preserve-3d;
  background:
   radial-gradient(80% 26% at 50% 0%,rgba(255,255,255,.95),transparent 70%),
   repeating-linear-gradient(0deg,rgba(160,105,45,.05) 0 2px,transparent 2px 6px),
@@ -121,74 +121,6 @@ header h1 .rose{color:#e11d48}
 #scan{position:absolute;left:0;right:0;height:.9cqw;top:0;z-index:7;opacity:0;
  background:linear-gradient(90deg,transparent,#f97316,#ffffff,#f97316,transparent);
  box-shadow:0 0 4cqw 1.4cqw rgba(249,115,22,.65)}
-
-/* dos tarjetas pequeñas arriba, lado a lado */
-#smallCards{display:grid;grid-template-columns:1fr 1fr;gap:4%;height:25.5%;flex:none}
-.smallCard{background:rgba(255,255,255,.78);border:.5cqw solid #d9b878;border-radius:2cqw;
- padding:1.6cqw 1.4cqw 1.2cqw;text-align:center;overflow:hidden;animation:cardIn .5s ease}
-.smallCard img{width:72%;aspect-ratio:1.45;object-fit:cover;border-radius:50%;
- border:.55cqw solid #e8c98a;background:#fde68a}
-.smallCard .nm{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;
- font-size:3.9cqw;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#5b2a0c}
-.smallCard .ph{font-family:Georgia,'Times New Roman',serif;font-style:italic;
- font-size:2.75cqw;line-height:1.18;color:#8a5a24;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@keyframes cardIn{from{transform:translateY(-3.5cqw);opacity:.35}}
-
-/* tarjeta grande dorada abajo */
-.bigCard{position:relative;margin-top:3.5%;flex:1;text-align:center;overflow:hidden;
- background:linear-gradient(180deg,#fffbe9,#fff3cf 70%,#ffe9ad);
- border:.85cqw solid #d9a441;border-radius:3.4cqw;box-shadow:inset 0 0 0 .55cqw #fff7dd,inset 0 0 0 1.1cqw #e8c98a;
- padding:3.2cqw 4cqw 2.4cqw}
-.bigCard.legendary{background:linear-gradient(180deg,#fffbe0,#ffedb0 55%,#ffd968);
- border-color:#c98f16;box-shadow:inset 0 0 0 .55cqw #fffbe9,inset 0 0 0 1.1cqw #d9a441,0 0 6cqw rgba(251,191,36,.75)}
-#exampleTag{position:absolute;top:2.2cqw;right:-6cqw;transform:rotate(32deg);z-index:3;
- background:#e11d48;color:#fff;font-weight:1000;font-size:3cqw;letter-spacing:.12em;padding:.5cqw 7cqw}
-.ovalWrap{position:relative;width:66%;margin:1cqw auto 0}
-.ovalWrap .crown{position:absolute;top:-5.2cqw;left:50%;transform:translateX(-50%) rotate(-8deg);
- font-size:8.5cqw;display:none;z-index:2;filter:drop-shadow(0 1cqw 1.2cqw rgba(122,66,18,.45))}
-.legendary .crown{display:block;animation:bob 1s ease-in-out infinite alternate}
-@keyframes bob{to{transform:translateX(-50%) rotate(6deg) translateY(-1.2cqw)}}
-#bigImg{width:100%;aspect-ratio:1.45;object-fit:cover;border-radius:50%;
- border:1.1cqw solid #d9a441;background:#fde68a;box-shadow:0 2.4cqw 4.5cqw rgba(122,66,18,.35)}
-.legendary #bigImg{border-color:#fff0a8;box-shadow:0 0 0 1cqw #c98f16,0 0 7cqw rgba(251,191,36,.95)}
-#bigName{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;
- font-size:6.4cqw;line-height:1.1;margin-top:1.4cqw;color:#4a2410;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bigName .heartDeco{color:#e11d48;font-size:.62em;font-style:normal}
-#bigPhrase{font-family:Georgia,'Times New Roman',serif;font-style:italic;
- font-size:3.9cqw;line-height:1.22;color:#7c4a14;margin-top:.8cqw;
- display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#level{margin-top:1.8cqw;font-weight:1000;letter-spacing:.14em;font-size:4.3cqw;color:#92600a}
-#coins{display:none;margin-top:1cqw;background:#fff7dd;border:.45cqw solid #f2b64f;color:#92400e;
- font-weight:1000;border-radius:99px;padding:.3cqw 3.4cqw;font-size:3.6cqw}
-
-
-/* ===== niveles según el regalo: a mejor regalo, tarjeta más grande y bonita ===== */
-.bigCard{transition:background .4s,border-color .4s,box-shadow .4s}
-.bigCard .deco{position:absolute;font-size:4.2cqw;opacity:0;pointer-events:none}
-.bigCard .deco.d1{top:1.6cqw;left:2.4cqw}.bigCard .deco.d2{top:1.6cqw;right:2.4cqw}
-.bigCard .deco.d3{bottom:1.6cqw;left:2.4cqw}.bigCard .deco.d4{bottom:1.6cqw;right:2.4cqw}
-.bigCard.rose{background:linear-gradient(180deg,#ffffff,#fff8e6);border-color:#d9b878;border-width:.6cqw;
- box-shadow:inset 0 0 0 .45cqw #fffdf4,inset 0 0 0 .9cqw #ecd3a0}
-.bigCard.rose .ovalWrap{width:52%}
-.bigCard.rose #bigName{font-size:5.4cqw}
-.bigCard.rose #bigPhrase{font-size:3.6cqw}
-.bigCard.rose #level{color:#be123c;font-size:3.9cqw}
-.bigCard.follow{background:linear-gradient(180deg,#ffffff,#fdf2f8);border-color:#f2a7bb;border-width:.6cqw}
-.bigCard.follow .ovalWrap{width:48%}
-.bigCard.follow #bigName{font-size:5.2cqw}
-.bigCard.big{background:linear-gradient(180deg,#fffbe9,#ffefc2 65%,#ffe29a);border-color:#d9a441;border-width:.95cqw;
- box-shadow:inset 0 0 0 .55cqw #fff7dd,inset 0 0 0 1.15cqw #d9a441,0 0 4.5cqw rgba(217,164,65,.55)}
-.bigCard.big .ovalWrap{width:68%}
-.bigCard.big #bigName{font-size:6.8cqw}
-.bigCard.big #bigPhrase{font-size:4.1cqw}
-.bigCard.big .deco{opacity:.9}
-.bigCard.legendary .ovalWrap{width:76%}
-.bigCard.legendary #bigName{font-size:7.4cqw}
-.bigCard.legendary #bigPhrase{font-size:4.3cqw}
-.bigCard.legendary .deco{opacity:1;animation:twinkle 1.1s ease-in-out infinite alternate}
-.bigCard.legendary .deco.d2{animation-delay:-.35s}.bigCard.legendary .deco.d3{animation-delay:-.7s}
-@keyframes twinkle{from{transform:scale(.8) rotate(-8deg);opacity:.55}to{transform:scale(1.2) rotate(10deg);opacity:1}}
-.ovalWrap{transition:width .45s ease}
 
 /* ===== reglas pequeñas y claras abajo ===== */
 #rules{position:absolute;left:2.5%;right:2.5%;bottom:1.2%;height:8.4%;z-index:18;
@@ -217,12 +149,12 @@ body.live .rule.main{animation:ctaPulse 1.8s ease-in-out infinite}
 .bubble b{color:#be123c}
 .bubble.out{opacity:0;transform:translateY(-8px);transition:.4s}
 @keyframes bubbleIn{from{transform:translateY(16px) scale(.92);opacity:0}}
-#toast{position:absolute;top:14.7%;left:50%;transform:translate(-50%,-3cqw);z-index:27;
+#toast{position:absolute;top:13.8%;left:50%;transform:translate(-50%,-3cqw);z-index:27;
  background:#e11d48;border:.65cqw solid #fff;border-radius:99px;padding:1.4cqw 4.4cqw;font-weight:1000;color:#fff;
  font-size:4.2cqw;opacity:0;transition:.3s;box-shadow:0 2.6cqw 5.5cqw rgba(160,30,60,.38);
  white-space:nowrap;max-width:95%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-#queueNotice{position:absolute;top:13.9%;left:50%;z-index:35;display:flex;align-items:center;gap:2.8cqw;
+#queueNotice{position:absolute;top:13.4%;left:50%;z-index:35;display:flex;align-items:center;gap:2.8cqw;
  transform:translate(-50%,-5cqw) scale(.8);opacity:0;pointer-events:none;max-width:94%;
  background:#fffdf6;border:.9cqw solid #e11d48;border-radius:5.5cqw;padding:2.2cqw 4.6cqw 2.2cqw 2.2cqw;
  box-shadow:0 4cqw 8cqw rgba(160,30,60,.45);transition:.32s cubic-bezier(.2,1.6,.4,1)}
@@ -263,10 +195,10 @@ body.live #gear,body.live #musicFab{display:flex}
 .stage:after{content:"";position:absolute;inset:0;z-index:26;pointer-events:none;
  box-shadow:inset 0 0 14cqw rgba(120,65,15,.42),inset 0 -6cqw 10cqw rgba(120,65,15,.30)}
 .floor{background:
- repeating-linear-gradient(90deg,rgba(95,58,25,.28) 0 2px,transparent 2px 15cqw),
- repeating-linear-gradient(0deg,rgba(95,58,25,.22) 0 2px,transparent 2px 6.5cqw),
- radial-gradient(60% 60% at 50% 20%,rgba(255,240,200,.55),transparent 70%),
- linear-gradient(180deg,#e6c184,#b98548)}
+ repeating-linear-gradient(90deg,rgba(80,45,15,.45) 0 3px,transparent 3px 14cqw),
+ repeating-linear-gradient(0deg,rgba(255,220,170,.20) 0 2px,transparent 2px 5cqw),
+ radial-gradient(60% 60% at 50% 20%,rgba(255,240,200,.5),transparent 70%),
+ linear-gradient(180deg,#b57a3e,#8a5524)}
 .carpet{background:
  radial-gradient(10% 38% at 18% 52%,rgba(255,214,130,.5),transparent 70%),
  radial-gradient(10% 38% at 82% 52%,rgba(255,214,130,.5),transparent 70%),
@@ -302,26 +234,82 @@ header h1{text-shadow:0 .4cqw 0 #ffe9ad}
  linear-gradient(180deg,#fffef7 0%,#fff7df 46%,#ffedb9 82%,#f4cf8b 100%)}
 .paper:before,.paper:after{content:"❀";position:absolute;z-index:5;color:#e8b36a;font-size:6cqw;opacity:.8;pointer-events:none}
 .paper:before{left:3%;bottom:2%}.paper:after{right:3%;bottom:2%}
-.smallCard{background:linear-gradient(180deg,#ffffff,#fff6de);border:.65cqw solid #cfa14f;border-radius:2.6cqw;
- box-shadow:inset 0 0 0 .45cqw #fff,inset 0 0 0 .9cqw #ecd3a0,0 1.6cqw 3cqw rgba(146,92,42,.28);position:relative}
-.smallCard:before{content:"🌸";position:absolute;top:-2cqw;left:-1.2cqw;font-size:4cqw}
-.smallCard:after{content:"💛";position:absolute;top:-2cqw;right:-1.2cqw;font-size:3.6cqw}
-.smallCard img{border:.7cqw solid #d9a441;box-shadow:0 0 0 .45cqw #fff7dd,0 1.6cqw 3cqw rgba(122,66,18,.35)}
-.bigCard{border-radius:4cqw;background:
- radial-gradient(70% 42% at 50% 18%,rgba(255,255,255,.95),transparent 72%),
- linear-gradient(180deg,#fffdf0,#fff0c4 68%,#ffe29a)}
-.bigCard:before{content:"🌹 ✨ 🌸 ✨ 🌹";position:absolute;top:1cqw;left:0;right:0;font-size:3.7cqw;letter-spacing:.8cqw;pointer-events:none}
-.bigCard .deco{font-size:5.4cqw;filter:drop-shadow(0 .8cqw 1cqw rgba(122,66,18,.45))}
-#bigImg{border:1.3cqw solid #d9a441;box-shadow:0 0 0 .6cqw #fff7dd,0 0 0 1.15cqw #c98f16,0 3cqw 5.5cqw rgba(122,66,18,.45)}
-.bigCard.legendary{box-shadow:inset 0 0 0 .55cqw #fffbe9,inset 0 0 0 1.15cqw #d9a441,0 0 8cqw rgba(251,191,36,.9)}
-.bigCard.big .deco,.bigCard.legendary .deco{opacity:1}
-.ovalWrap:before{content:"🌿";position:absolute;left:-4.5cqw;bottom:6%;font-size:5.5cqw;transform:rotate(-24deg);z-index:2}
-.ovalWrap:after{content:"🌿";position:absolute;right:-4.5cqw;bottom:6%;font-size:5.5cqw;transform:scaleX(-1) rotate(-24deg);z-index:2}
-#bigName{text-shadow:0 .35cqw 0 #ffe9ad}
-#level{text-shadow:0 .35cqw 0 #fff7dd}
 .rule{border:.75cqw solid #d9a441;background:linear-gradient(180deg,#fffef8,#fff3d6);
  box-shadow:0 2.4cqw 4.6cqw rgba(122,66,18,.38),inset 0 0 0 .45cqw #fff}
 .rule.main{background:linear-gradient(180deg,#fff5f7,#ffe4ea)}
+
+/* ===== ROLLO CONTINUO: tarjetas reales que suben y salen, sin ejemplos fijos ===== */
+.roll{padding:0}
+.paper{box-shadow:inset 5cqw 0 7cqw rgba(160,105,45,.20),inset -5cqw 0 7cqw rgba(160,105,45,.20),inset 0 -7cqw 9cqw rgba(160,105,45,.28)}
+#waiting{position:absolute;inset:7% 9% 9%;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ border:.7cqw dashed #d9a441;border-radius:4cqw;background:radial-gradient(70% 45% at 50% 32%,rgba(255,255,255,.95),rgba(255,246,222,.55) 75%)}
+#waiting .wRose{font-size:15cqw;line-height:1;animation:waitPulse 1.8s ease-in-out infinite;filter:drop-shadow(0 2cqw 2.4cqw rgba(190,18,60,.35))}
+@keyframes waitPulse{50%{transform:scale(1.12) rotate(-4deg)}}
+#waiting .wTitle{margin-top:2.5cqw;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;font-size:6.2cqw;line-height:1.15;color:#5b2a0c}
+#waiting .wSub{margin-top:1.6cqw;font-size:4.1cqw;font-weight:800;line-height:1.3;color:#8a5a24}
+#waiting .wFlowers{margin-top:3cqw;font-size:4.4cqw;letter-spacing:1cqw}
+#feed{position:absolute;inset:2.2% 7.5% 3.2%;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;gap:2.4cqw;will-change:transform;
+ -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 7%);mask-image:linear-gradient(180deg,transparent 0,#000 7%)}
+.printCard{position:relative;flex:none;text-align:center;overflow:hidden;border-radius:3.8cqw;padding:4.6cqw 3.6cqw 2.4cqw;
+ background:radial-gradient(72% 44% at 50% 16%,rgba(255,255,255,.97),transparent 72%),linear-gradient(180deg,#fffdf0,#fff0c4 68%,#ffe29a);
+ border:.75cqw solid #d9a441;box-shadow:inset 0 0 0 .5cqw #fff7dd,inset 0 0 0 1.05cqw #e8c98a,0 2.2cqw 4.4cqw rgba(146,92,42,.35)}
+.printCard:before{content:"🌹 ✨ 🌸 ✨ 🌹";position:absolute;top:.9cqw;left:0;right:0;font-size:3.6cqw;letter-spacing:.8cqw;pointer-events:none}
+.printCard:after{content:"";position:absolute;left:4%;right:4%;bottom:1.1cqw;border-bottom:.55cqw dashed rgba(201,143,22,.55)}
+.printCard.rose{height:47%;background:radial-gradient(72% 44% at 50% 16%,#fff,transparent 72%),linear-gradient(180deg,#ffffff,#fff6de);border-color:#d9b878}
+.printCard.follow{height:43%;background:radial-gradient(72% 44% at 50% 16%,#fff,transparent 72%),linear-gradient(180deg,#ffffff,#fdf2f8);border-color:#f2a7bb}
+.printCard.big{height:59%;border-width:.95cqw;box-shadow:inset 0 0 0 .55cqw #fff7dd,inset 0 0 0 1.15cqw #d9a441,0 0 4.5cqw rgba(217,164,65,.55)}
+.printCard.legendary{height:70%;background:radial-gradient(72% 44% at 50% 16%,rgba(255,255,255,.97),transparent 72%),linear-gradient(180deg,#fffbe0,#ffedb0 55%,#ffd968);
+ border-color:#c98f16;border-width:1cqw;box-shadow:inset 0 0 0 .55cqw #fffbe9,inset 0 0 0 1.15cqw #d9a441,0 0 8cqw rgba(251,191,36,.9)}
+.printCard .deco{position:absolute;font-size:5.2cqw;opacity:0;pointer-events:none;filter:drop-shadow(0 .8cqw 1cqw rgba(122,66,18,.45))}
+.printCard .deco.d1{top:3.4cqw;left:2.2cqw}.printCard .deco.d2{top:3.4cqw;right:2.2cqw}
+.printCard .deco.d3{bottom:2cqw;left:2.2cqw}.printCard .deco.d4{bottom:2cqw;right:2.2cqw}
+.printCard.big .deco{opacity:.95}
+.printCard.legendary .deco{opacity:1;animation:twinkle 1.1s ease-in-out infinite alternate}
+.printCard .ovalWrap{position:relative;margin:1cqw auto 0}
+.printCard.rose .ovalWrap{width:47%}.printCard.follow .ovalWrap{width:43%}
+.printCard.big .ovalWrap{width:59%}.printCard.legendary .ovalWrap{width:67%}
+.printCard .crown{position:absolute;top:-5.4cqw;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:8.5cqw;display:none;z-index:2;filter:drop-shadow(0 1cqw 1.2cqw rgba(122,66,18,.45))}
+.printCard.legendary .crown{display:block;animation:bob 1s ease-in-out infinite alternate}
+.printCard img.photo{width:100%;aspect-ratio:1.42;object-fit:cover;border-radius:50%;border:1.15cqw solid #d9a441;background:#fde68a;
+ box-shadow:0 0 0 .55cqw #fff7dd,0 0 0 1.05cqw #c98f16,0 3cqw 5.5cqw rgba(122,66,18,.45)}
+.printCard.legendary img.photo{border-color:#fff0a8;box-shadow:0 0 0 .6cqw #fff7dd,0 0 0 1.2cqw #c98f16,0 0 7cqw rgba(251,191,36,.95)}
+.pName{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;line-height:1.1;margin-top:1.5cqw;color:#4a2410;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .35cqw 0 #ffe9ad}
+.printCard.rose .pName{font-size:5.6cqw}.printCard.follow .pName{font-size:5.3cqw}
+.printCard.big .pName{font-size:6.8cqw}.printCard.legendary .pName{font-size:7.5cqw}
+.pName .heartDeco{color:#e11d48;font-size:.62em;font-style:normal}
+.pPhrase{font-family:Georgia,'Times New Roman',serif;font-style:italic;line-height:1.22;color:#7c4a14;margin-top:.8cqw;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.printCard.rose .pPhrase,.printCard.follow .pPhrase{font-size:3.7cqw}
+.printCard.big .pPhrase{font-size:4.1cqw}.printCard.legendary .pPhrase{font-size:4.35cqw}
+.pLevel{margin-top:1.7cqw;font-weight:1000;letter-spacing:.14em;font-size:4.2cqw;color:#92600a;text-shadow:0 .35cqw 0 #fff7dd}
+.printCard.rose .pLevel{color:#be123c;font-size:3.9cqw}
+.pCoins{display:inline-block;margin-top:1cqw;background:#fff7dd;border:.45cqw solid #f2b64f;color:#92400e;font-weight:1000;border-radius:99px;padding:.3cqw 3.4cqw;font-size:3.6cqw}
+
+/* ===== PLOTTER 3D: dos columnas, bajan creciendo, se doblan en la curva y salen ===== */
+.paperCurve{position:absolute;left:-4%;right:-4%;bottom:-4.5%;height:13%;z-index:8;pointer-events:none;border-radius:50%;
+ background:radial-gradient(70% 90% at 50% 0%,#fffdf2 0%,#ffedb9 45%,#eec27c 78%,rgba(190,130,55,.0) 100%);
+ box-shadow:0 3.5cqw 4.5cqw rgba(90,48,8,.45),inset 0 2.2cqw 3cqw rgba(255,255,255,.95),inset 0 -2.6cqw 3.4cqw rgba(160,105,45,.5)}
+#feed{inset:0;display:block;overflow:visible;transform-style:preserve-3d;
+ -webkit-mask-image:none;mask-image:none}
+.printCard{position:absolute;top:0;width:46%;height:auto !important;padding:4.2cqw 2.2cqw 2.6cqw;
+ transform-origin:50% 100%;will-change:transform,opacity;backface-visibility:hidden}
+.printCard.rose .ovalWrap{width:64%}.printCard.follow .ovalWrap{width:58%}
+.printCard.big .ovalWrap,.printCard.vip .ovalWrap{width:70%}
+.printCard.legendary .ovalWrap{width:76%}
+.printCard img.photo{aspect-ratio:1.12}
+.printCard.rose .pName{font-size:4.9cqw}.printCard.follow .pName{font-size:4.6cqw}
+.printCard.big .pName{font-size:5.5cqw}.printCard.legendary .pName{font-size:6.1cqw}
+.printCard .pPhrase{font-size:3.25cqw}
+.printCard.big .pPhrase{font-size:3.45cqw}.printCard.legendary .pPhrase{font-size:3.6cqw}
+.pThanks{margin-top:1.2cqw;font-weight:1000;font-size:3.7cqw;color:#be123c;letter-spacing:.02em}
+.printCard.big .pThanks{color:#92600a}.printCard.legendary .pThanks{color:#92600a;font-size:4cqw}
+.pHearts{font-size:3.6cqw;letter-spacing:.7cqw;line-height:1.25}
+.pDate{margin-top:.7cqw;font-size:2.9cqw;font-weight:800;color:#9a6a30;letter-spacing:.04em}
+.printCard.vip{background:radial-gradient(72% 44% at 50% 14%,rgba(255,255,255,.98),transparent 72%),linear-gradient(180deg,#fffbe0,#ffedb0 60%,#ffd968);
+ border-color:#c98f16;box-shadow:inset 0 0 0 .5cqw #fffbe9,inset 0 0 0 1.05cqw #d9a441,0 0 5.5cqw rgba(251,191,36,.75)}
+#waiting{inset:6% 8% 12%}
+#queue .chip.waitLabel{background:#e11d48;color:#fff;border-color:#fff}
 </style>
 </head>
 <body>
@@ -356,17 +344,15 @@ header h1{text-shadow:0 .4cqw 0 #ffe9ad}
   <div class="paperWrap" id="paperWrap">
     <section class="paper" id="paper">
       <div class="roll" id="roll">
-        <div id="smallCards"></div>
-        <div class="bigCard legendary" id="bigCard">
-          <div id="exampleTag">EJEMPLO</div><span class="deco d1">✨</span><span class="deco d2">✨</span><span class="deco d3">🌹</span><span class="deco d4">🌹</span>
-          <div class="ovalWrap"><span class="crown">👑</span><img id="bigImg" alt=""></div>
-          <div id="bigName"></div>
-          <div id="bigPhrase"></div>
-          <div id="level">★ LEGENDARY ★</div>
-          <div><span id="coins"></span></div>
+        <div id="waiting">
+          <div class="wRose">🌹</div>
+          <div class="wTitle">Tu foto saldrá aquí</div>
+          <div class="wSub">Manda una rosa y la máquina<br>te imprime en el papel</div>
+          <div class="wFlowers">🌸 ✨ 🌹 ✨ 🌸</div>
         </div>
+        <div id="feed"></div>
       </div>
-      <div class="shine"></div><div id="scan"></div>
+      <div class="shine"></div><div id="scan"></div><div class="paperCurve" aria-hidden="true"></div>
     </section>
   </div>
 
@@ -404,23 +390,23 @@ header h1{text-shadow:0 .4cqw 0 #ffe9ad}
       <button class="alt" id="liveBtn">📺 Modo live</button>
       <button class="alt" id="fsBtn">⛶ Pantalla completa</button>
     </div>
-    <div id="status">Modo prueba listo. Toca Rosa y mira cómo se imprime la tarjeta. La música suena al primer toque 🎵 Nunca pongas tu contraseña.</div>
+    <div id="status">Papel en blanco esperando. Toca Rosa varias veces: las tarjetas salen en dos columnas, bajan por la hoja y se doblan en la curva. La música suena al primer toque 🎵 Nunca pongas tu contraseña.</div>
   </div>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 const stage = $('stage'), paper = $('paper'), wrap = $('paperWrap'), roll = $('roll'),
-      head = $('head'), scan = $('scan'), bigCard = $('bigCard'), bigImg = $('bigImg');
+      head = $('head'), scan = $('scan'), feed = $('feed');
 let queue = [], busy = false, n = 0, roses = 0, likes = 0, prints = 0, soundOn = true, audioCtx = null;
 const donors = new Map();
 const demos = [
-  ['maria.rosa','https://i.pravatar.cc/300?img=47'],
-  ['carlos_rd','https://i.pravatar.cc/300?img=12'],
-  ['laura.vip','https://i.pravatar.cc/300?img=32'],
-  ['jose_live','https://i.pravatar.cc/300?img=68'],
-  ['ana.sol','https://i.pravatar.cc/300?img=44'],
-  ['pedro.king','https://i.pravatar.cc/300?img=59']
+  ['prueba.rosa','https://i.pravatar.cc/300?img=47'],
+  ['prueba.big','https://i.pravatar.cc/300?img=12'],
+  ['prueba.vip','https://i.pravatar.cc/300?img=32'],
+  ['prueba.live','https://i.pravatar.cc/300?img=68'],
+  ['prueba.sol','https://i.pravatar.cc/300?img=44'],
+  ['prueba.rey','https://i.pravatar.cc/300?img=59']
 ];
 const WISHES = [
   'Que la salud te acompañe, los buenos amigos te rodeen y las buenas noticias te encuentren pronto.',
@@ -447,12 +433,6 @@ const specialWishFor = name => SPECIAL_WISHES[[...String(name)].reduce((a,c)=>a+
 const setCount = (id,v) => { const el=$(id); if(el) el.textContent=v; };
 const shortWishFor = name => SHORT_WISHES[[...String(name)].reduce((a,c)=>a+c.charCodeAt(0),0) % SHORT_WISHES.length];
 
-/* estado inicial de ejemplo: dos tarjetas pequeñas + tarjeta grande, como se verá en la live */
-let history = [
-  {name:demos[0][0], avatar:demos[0][1]},
-  {name:demos[1][0], avatar:demos[1][1]}
-];
-let current = {name:'tu.nombre', avatar:demos[5][1], kind:'legendary', level:'★ LEGENDARY ★'};
 
 /* ---------- pétalos suaves + confeti ---------- */
 const cv = $('fx'), ctx = cv.getContext('2d');
@@ -552,9 +532,12 @@ function toast(text){
 }
 function renderRanking(){ /* ranking guardado en memoria, fuera de la escena para que se vea limpia */ }
 function renderQueue(){
-  $('queue').innerHTML=(queue.length?'<div class="chip">🖨️ COLA</div>':'')+queue.slice(0,4).map((x,i)=>
-    `<div class="chip"><span class="pos">${i+1}</span><img src="${esc(x.avatar||'')}" alt=""><span class="nm">@${esc(x.name)}</span></div>`).join('')
-    +(queue.length>4?`<div class="chip">+${queue.length-4} en fila</div>`:'');
+  const label = queue.length
+    ? '<div class="chip waitLabel">🖨️ Esperando impresión: Nº '+(queue.length+(busy?1:0))+'</div>'
+    : (busy ? '<div class="chip waitLabel">🖨️ Imprimiendo…</div>' : '');
+  $('queue').innerHTML=label+queue.slice(0,3).map((x,i)=>
+    `<div class="chip"><span class="pos">${i+1+(busy?1:0)}</span><img src="${esc(x.avatar||'')}" alt=""><span class="nm">@${esc(x.name)}</span></div>`).join('')
+    +(queue.length>3?`<div class="chip">+${queue.length-3} en fila</div>`:'');
 }
 let qnTimer=null, lastLikeNotice=0;
 function queueNotice(name, avatar, title){
@@ -565,29 +548,30 @@ function queueNotice(name, avatar, title){
   box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
   clearTimeout(qnTimer); qnTimer=setTimeout(()=>box.classList.remove('show'),2600);
 }
-function renderSmallCards(){
-  $('smallCards').innerHTML = history.slice(0,2).map(x =>
-    `<div class="smallCard"><img src="${esc(x.avatar||'')}" alt="">
-       <div class="nm">❤ ${esc(x.name)} ❤</div>
-       <div class="ph">${esc(shortWishFor(x.name))}</div></div>`).join('');
+function tierOf(x){
+  const lvl=String(x.level||'');
+  if(lvl.includes('LEGENDARY')||x.kind==='legendary') return 'legendary';
+  if(x.kind==='big'||lvl.includes('BIG')||lvl.includes('VIP')) return 'big';
+  if(x.kind==='follow') return 'follow';
+  return 'rose';
 }
-function renderBigCard(x){
-  const lvl = String(x.level||'');
-  const legendary = lvl.includes('LEGENDARY');
-  const tier = legendary ? 'legendary' : (x.kind==='big' || lvl.includes('BIG')) ? 'big'
-             : x.kind==='follow' ? 'follow' : 'rose';
-  bigCard.classList.remove('rose','big','legendary','follow');
-  bigCard.classList.add(tier);
-  bigImg.removeAttribute('src'); if(x.avatar) bigImg.src = x.avatar;
-  $('bigName').innerHTML = '<span class="heartDeco">❤</span> ' + esc(x.name) + ' <span class="heartDeco">❤</span>';
-  $('bigPhrase').textContent = x.phrase
-    || (tier==='legendary' ? specialWishFor(x.name)
-      : tier==='big' ? wishFor(x.name)
-      : shortWishFor(x.name));
-  $('level').textContent = x.level || '🌹 PRINT';
-  const coinsEl = $('coins');
-  if(x.coins){ coinsEl.style.display='inline-block'; coinsEl.textContent='🪙 '+x.coins+' monedas'; }
-  else coinsEl.style.display='none';
+function makeCard(x){
+  const tier=tierOf(x);
+  const card=document.createElement('div');
+  card.className='printCard '+tier+(tier==='big'?' vip':'');
+  const phrase=x.phrase||(tier==='legendary'?specialWishFor(x.name):tier==='big'?wishFor(x.name):shortWishFor(x.name));
+  card.innerHTML='<span class="deco d1">✨</span><span class="deco d2">✨</span><span class="deco d3">🌹</span><span class="deco d4">🌹</span>'
+    +'<div class="ovalWrap"><span class="crown">👑</span><img class="photo" alt=""></div>'
+    +'<div class="pName"><span class="heartDeco">❤</span> '+esc(x.name)+' <span class="heartDeco">❤</span></div>'
+    +'<div class="pPhrase">'+esc(phrase)+'</div>'
+    +'<div class="pThanks">'+(tier==='follow'?'¡Gracias por seguirme!':'¡Gracias por tu regalo!')+'</div>'
+    +'<div class="pHearts">❤️ 🌹 ❤️</div>'
+    +'<div class="pLevel">'+esc(tier==='legendary'?'★ LEGENDARY ★':tier==='big'?'★ VIP ★':tier==='follow'?'➕ NUEVO SEGUIDOR':'🌹 PRINT')+'</div>'
+    +(x.coins?'<div><span class="pCoins">🪙 '+esc(x.coins)+' monedas</span></div>':'')
+    +'<div class="pDate">'+esc(new Date().toLocaleString('es',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</div>';
+  const img=card.querySelector('img.photo');
+  if(x.avatar) img.src=x.avatar;
+  return card;
 }
 
 /* ---------- impresión: el rollo avanza, cabezal se mueve, foto de boceto a color ---------- */
@@ -600,65 +584,79 @@ function enqueue(x){
   hearts(4);
   next();
 }
+let colToggle=0;
+function ensureWaiting(){
+  if(feed.children.length || queue.length || busy || $('waiting')) return;
+  const w=document.createElement('div'); w.id='waiting';
+  w.innerHTML='<div class="wRose">🌹</div><div class="wTitle">Tu foto saldrá aquí</div>'
+    +'<div class="wSub">Manda una rosa y la máquina<br>te imprime en el papel</div>'
+    +'<div class="wFlowers">🌸 ✨ 🌹 ✨ 🌸</div>';
+  roll.appendChild(w);
+}
 async function next(){
   if(busy || !queue.length) return;
   busy=true;
   const x=queue.shift(); renderQueue();
-  /* la tarjeta grande anterior sube a las pequeñas: el rollo avanza */
-  if(current && current.avatar){ history.unshift(current); history=history.slice(0,2); }
-  renderSmallCards();
-  $('exampleTag').style.display='none';
-  renderBigCard(x);
 
-  const legendary=String(x.level||'').includes('LEGENDARY');
-  const small=x.kind==='follow';
-  const printMs=legendary?3400:small?1700:2400;
+  /* solo gente real (o botón de prueba): fuera el papel en blanco de espera */
+  const waiting=$('waiting'); if(waiting) waiting.remove();
+
+  const tier=tierOf(x), legendary=tier==='legendary', small=tier==='follow';
+  const fast=queue.length>=2?.55:queue.length===1?.78:1; /* mucha gente: no se detiene */
+  const printMs=Math.round((legendary?3000:small?1500:2200)*fast);
+  const travelMs=Math.round((legendary?13500:11800)*(queue.length>=2?.72:1));
+
+  /* dos columnas alternadas sobre el papel, nada fijo */
+  const card=makeCard(x);
+  card.style.left=(colToggle++%2===0?'2.5%':'51.5%');
+  feed.appendChild(card);
+  while(feed.children.length>6) feed.firstChild.remove();
+
   paper.classList.remove('done');
-  [wrap,roll,head,scan,bigImg].forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
+  [head,scan].forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
+  const photo=card.querySelector('img.photo');
 
-  /* el papel baja desde el rollo hacia la cámara, a tirones de impresora */
-  wrap.animate([
-    {transform:'translateY(-2.2%)'},
-    {transform:'translateY(-1.6%)',offset:.3},
-    {transform:'translateY(-.8%)',offset:.62},
-    {transform:'translateY(0)'}
-  ],{duration:printMs,easing:'steps(16,end)',fill:'forwards'});
-  roll.animate([
-    {transform:'translateY(-4.5%)'},
-    {transform:'translateY(-3%)',offset:.35},
-    {transform:'translateY(-1.4%)',offset:.7},
-    {transform:'translateY(0)'}
-  ],{duration:printMs,easing:'steps(18,end)',fill:'forwards'});
+  /* aparece cerca del cabezal, baja por la hoja creciendo por perspectiva,
+     se dobla en la curva de abajo y desaparece */
+  const paperH=paper.clientHeight||600, cardH=card.offsetHeight||300;
+  const travel=card.animate([
+    {transform:'translateY('+(-cardH*.28)+'px) scale(.56) rotateX(0deg)',opacity:0},
+    {transform:'translateY('+(paperH*.02)+'px) scale(.66) rotateX(0deg)',opacity:1,offset:.07},
+    {transform:'translateY('+(paperH*.20)+'px) scale(.80) rotateX(0deg)',opacity:1,offset:.30},
+    {transform:'translateY('+(paperH*.46)+'px) scale(.95) rotateX(-4deg)',opacity:1,offset:.58},
+    {transform:'translateY('+(paperH*.68)+'px) scale(1.06) rotateX(-20deg)',opacity:1,offset:.82},
+    {transform:'translateY('+(paperH*.88)+'px) scale(1.12) rotateX(-68deg)',opacity:0}
+  ],{duration:travelMs,easing:'linear',fill:'forwards'});
+  travel.onfinish=()=>{ card.remove(); ensureWaiting(); };
 
-  /* la foto se imprime: primero boceto gris, luego a color */
-  bigImg.animate([
+  /* la foto se imprime junto al cabezal: primero boceto gris, luego a color */
+  photo.animate([
     {filter:'grayscale(1) contrast(1.15) brightness(1.12)'},
     {filter:'grayscale(.75) contrast(1.1) brightness(1.08)',offset:.38},
     {filter:'grayscale(.3) saturate(1.25)',offset:.72},
     {filter:'grayscale(0) saturate(1.12)'}
   ],{duration:printMs,easing:'steps(20,end)',fill:'forwards'});
 
-  /* cabezal de lado a lado sobre el riel + línea de impresión bajando por el papel */
+  /* cabezal izquierda-derecha + línea de impresión cerca del cabezal */
   head.animate([
     {left:'14%'},{left:'73%'},{left:'18%'},{left:'69%'},{left:'24%'},{left:'63%'},{left:'43%'}
   ],{duration:printMs,easing:'ease-in-out',fill:'forwards'});
   scan.animate([
-    {top:'6%',opacity:1},{top:'94%',opacity:1},{top:'98%',opacity:0}
+    {top:'3%',opacity:1},{top:'34%',opacity:1},{top:'38%',opacity:0}
   ],{duration:printMs,easing:'steps(20,end)',fill:'forwards'});
 
   printerSound(printMs);
   await wait(printMs);
 
   paper.classList.add('done');
-  current=x;
   prints++; setCount('printCount',prints);
   if(legendary){ burstConfetti(true); hearts(14); fanfare(); toast('👑 ¡LEGENDARY! @'+x.name); }
-  else if(x.kind==='big'){ burstConfetti(false); pop(); }
+  else if(tier==='big'){ burstConfetti(false); pop(); toast('★ ¡VIP! @'+x.name); }
   else pop();
 
-  await wait(legendary?4200:small?2000:3000);
-  busy=false;
-  next();
+  await wait(Math.round(650*fast));
+  busy=false; renderQueue();
+  next(); /* la siguiente entra por la otra columna mientras esta baja */
 }
 
 /* ---------- eventos (reales y de prueba) ---------- */
@@ -669,7 +667,13 @@ function onLike(name, avatar, count){
   if(name && now-lastLikeNotice>5000){ lastLikeNotice=now;
     queueNotice(name, avatar, '❤️ ¡Dio like! Manda 🌹 y sales impreso'); }
 }
-function onChat(name, avatar, text){ chatBubble(name,avatar,text); }
+let lastChatNotice=0;
+function onChat(name, avatar, text){
+  chatBubble(name,avatar,text);
+  const now=Date.now();
+  if(name && now-lastChatNotice>4500){ lastChatNotice=now;
+    queueNotice(name, avatar, '💬 ¡Comentó! Manda 🌹 y sales impreso'); }
+}
 function onFollow(name, avatar){
   toast('➕ ¡Nuevo seguidor! @'+name); hearts(6);
   enqueue({name,avatar,kind:'follow',level:'➕ NUEVO SEGUIDOR',phrase:'¡Bienvenido/a a la live! Que la suerte te acompañe. 🎉',coins:0});
@@ -680,7 +684,7 @@ function test(t){
   ac();
   const d=demos[n++%demos.length];
   if(t==='rose') enqueue({name:d[0],avatar:d[1],kind:'rose',level:'🌹 PRINT',coins:1});
-  if(t==='big') enqueue({name:d[0],avatar:d[1],kind:'big',level:'🎁 BIG',coins:50});
+  if(t==='big') enqueue({name:d[0],avatar:d[1],kind:'big',level:'★ VIP ★',coins:50});
   if(t==='legendary') enqueue({name:d[0],avatar:d[1],kind:'legendary',level:'★ LEGENDARY ★',coins:500});
   if(t==='like') onLike(d[0],d[1],12);
   if(t==='follow') onFollow(d[0],d[1]);
@@ -764,7 +768,7 @@ $('connect').onclick=async()=>{
     $('status').textContent='⚠️ '+e.message+' — El modo prueba sí funciona.';
   }
 };
-renderRanking(); renderSmallCards(); renderBigCard(current);
+renderRanking();
 /* corazones ambientales constantes, sin saturar */
 setInterval(()=>{ if(!document.hidden) hearts(1); },1900);
 </script>
