@@ -1,9 +1,75 @@
+/* ---------- conexión real: estado, registro y ajustes ---------- */
+let es=null;
+setInterval(()=>{ fetch('/health').catch(()=>{}); },4*60*1000);
+const STATE_LABEL={desconectado:'⚪ Desconectado',conectando:'🟡 Conectando…',conectado:'🟢 Conectado',reconectando:'🟡 Reconectando…',error:'🔴 Error'};
+function showState(x){
+  $('stateDot').className=x.state||'';
+  $('stateText').textContent=(STATE_LABEL[x.state]||x.state)+(x.user?' · @'+x.user:'');
+  if(x.msg) $('status').textContent=x.msg;
+}
+function addLog(x){
+  const box=$('eventLog'); if(!box) return;
+  if(box.firstChild && box.firstChild.textContent.startsWith('Registro:')) box.innerHTML='';
+  const d=document.createElement('div');
+  const hora=new Date(x.at||Date.now()).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  d.textContent=hora+' · '+x.kind+(x.name?' @'+x.name:'')+(x.detail?' · '+x.detail:'');
+  box.prepend(d);
+  while(box.children.length>30) box.lastChild.remove();
+}
+function applySettings(st){
+  if(!st) return;
+  $('bigCoins').value=st.big; $('legendaryCoins').value=st.legendary;
+  const tiers=document.querySelectorAll('#tierMenu .tCoins');
+  if(tiers[1]) tiers[1].textContent='🪙 '+st.big;
+  if(tiers[2]) tiers[2].textContent='🪙 '+st.legendary;
+}
+function openEvents(){
+  if(es) return;
+  es=new EventSource('/events');
+  es.onmessage=e=>{
+    const x=JSON.parse(e.data);
+    if(x.type==='print') enqueue(x);
+    else if(x.type==='like') onLike(x.name,x.avatar,x.count);
+    else if(x.type==='chat') onChat(x.name,x.avatar,x.text);
+    else if(x.type==='follow') onFollow(x.name,x.avatar);
+    else if(x.type==='share') onShare(x.name);
+    else if(x.type==='status') showState(x);
+    else if(x.type==='settings') applySettings(x.settings);
+    else if(x.type==='log') addLog(x);
+  };
+  es.onerror=()=>{ /* EventSource reintenta solo; el estado real llega por SSE */ };
+}
+openEvents();
+$('connect').onclick=async()=>{
+  ac(); openEvents();
+  const u=$('user').value.trim().replace(/^@/,'');
+  if(!u) return $('status').textContent='Escribe tu usuario de TikTok.';
+  showState({state:'conectando',user:u,msg:'Conectando con @'+u+'… debes estar EN LIVE. Si se cae, reintenta solo.'});
+  try{
+    const r=await fetch('/connect?user='+encodeURIComponent(u));
+    const j=await r.json();
+    if(!r.ok) throw new Error(j.error||'No conectó');
+    setTimeout(()=>{ if($('stateDot').className==='conectado') document.body.classList.add('live'); },1200);
+  }catch(e){ showState({state:'error',user:u,msg:'⚠️ '+e.message+' — El modo prueba sí funciona.'}); }
+};
+$('disconnectBtn').onclick=async()=>{
+  try{ await fetch('/disconnect'); }catch(e){}
+  showState({state:'desconectado',msg:'Desconectado a mano. El modo prueba sigue funcionando.'});
+};
+$('settingsBtn').onclick=async()=>{
+  const big=$('bigCoins').value, legendary=$('legendaryCoins').value;
+  try{
+    const r=await fetch('/settings?big='+encodeURIComponent(big)+'&legendary='+encodeURIComponent(legendary));
+    const j=await r.json(); applySettings(j.settings);
+    $('status').textContent='Ajustes guardados: Big desde '+j.settings.big+' monedas, Legendary VIP desde '+j.settings.legendary+'.';
+  }catch(e){ $('status').textContent='No se pudieron guardar los ajustes.'; }
+};
 <!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Manda una rosa y sal impreso</title>
+<title>Impresora</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4a2410;background:#e9d3ae}
@@ -175,6 +241,17 @@ button:active{transform:scale(.96)}
 .test{display:flex;gap:1.4cqw;margin-top:1.8cqw;flex-wrap:wrap}
 .test button{background:#fff7dd;color:#5b2a0c;border:.45cqw solid #e8b36a;flex:1 1 22%;padding:2.4cqw 1cqw}
 .test button.alt{background:#fde68a}
+#stateLine{display:flex;align-items:center;gap:2cqw;margin-top:2cqw;font-weight:1000;font-size:3.8cqw;color:#5b2a0c}
+#stateDot{width:3.6cqw;height:3.6cqw;border-radius:50%;background:#9ca3af;flex:none;box-shadow:0 0 0 .7cqw rgba(0,0,0,.08)}
+#stateDot.conectado{background:#22c55e;box-shadow:0 0 2.6cqw #22c55e}
+#stateDot.conectando,#stateDot.reconectando{background:#f59e0b;animation:blink 1s infinite}
+#stateDot.error{background:#e11d48}
+.settings{display:flex;gap:1.8cqw;margin-top:1.8cqw;align-items:stretch}
+.settings label{flex:1;display:flex;flex-direction:column;gap:.8cqw;font-size:3.2cqw;font-weight:900;color:#7c3f10}
+.settings input{padding:2.4cqw;border-radius:2.8cqw;border:.45cqw solid #e8b36a;font-size:16px;background:#fff;color:#4a2410;font-weight:800;width:100%}
+#eventLog{margin-top:1.8cqw;background:#fffaf0;border:.45cqw solid #f0d9a8;border-radius:2.8cqw;padding:1.8cqw 2.4cqw;
+ font-size:3.1cqw;font-weight:700;color:#7c3f10;max-height:15cqw;overflow-y:auto;line-height:1.45}
+#eventLog div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #status{font-size:3.4cqw;margin-top:1.8cqw;color:#7c3f10;font-weight:700;min-height:4cqw;line-height:1.35}
 #gear,#musicFab{position:absolute;top:58%;z-index:41;width:9.5cqw;height:9.5cqw;border-radius:50%;
  background:rgba(255,253,246,.88);border:.45cqw solid #e8b36a;font-size:4.6cqw;display:none;align-items:center;justify-content:center;opacity:.8;padding:0}
@@ -310,23 +387,92 @@ header h1{text-shadow:0 .4cqw 0 #ffe9ad}
  border-color:#c98f16;box-shadow:inset 0 0 0 .5cqw #fffbe9,inset 0 0 0 1.05cqw #d9a441,0 0 5.5cqw rgba(251,191,36,.75)}
 #waiting{inset:6% 8% 12%}
 #queue .chip.waitLabel{background:#e11d48;color:#fff;border-color:#fff}
+
+/* ===== COMO LA CAPTURA: papel arriba, fogata grande abajo, menú a la derecha, sin pedir nada ===== */
+.stage{background:
+ repeating-linear-gradient(0deg,rgba(90,50,18,.28) 0 2px,transparent 2px 7.5cqw),
+ repeating-linear-gradient(90deg,rgba(255,214,150,.10) 0 3cqw,transparent 3cqw 9cqw),
+ linear-gradient(180deg,#c98d4e 0%,#b57a3e 58%,#8a5524 100%)}
+.floor,.carpet,.garland,.sparkle,header,#rules,.fireplace{display:none!important}
+.paperWrap{top:5.2%;left:6.5%;right:6.5%;height:56.5%;z-index:10}
+.paper{clip-path:polygon(3.5% 0,96.5% 0,100% 100%,0 100%);transform:rotateX(4deg)}
+.sideRail{top:6.5%;height:50%;width:2.6%}
+.sideRail.l{left:2.2%}.sideRail.r{right:2.2%}
+.topRail{top:3.4%;left:1.5%;right:1.5%}
+.topRail.b{top:5.6%}
+.rollBar{top:4%;left:7%;right:7%}
+#head{top:2%}
+#queue{top:.9%;left:2%;transform:none;justify-content:flex-start}
+#toast{top:62.5%}
+#queueNotice{top:60.5%}
+#chats{bottom:37.5%}
+#gear,#musicFab{top:63%}
+.printCard img.photo{aspect-ratio:1;border-radius:50%}
+.printCard.rose .ovalWrap,.printCard.follow .ovalWrap{width:72%}
+.printCard.big .ovalWrap,.printCard.vip .ovalWrap{width:76%}
+.printCard.legendary .ovalWrap{width:80%}
+#waiting{border:none;background:none}
+#waiting .wRose{opacity:.32;filter:none}
+
+/* fogata grande, tercio inferior */
+.campfire{position:absolute;left:0;right:0;bottom:0;height:37%;z-index:3;overflow:hidden;
+ background:
+  radial-gradient(62% 72% at 50% 88%,rgba(255,150,40,.55),rgba(255,90,10,.18) 46%,transparent 72%),
+  radial-gradient(120% 90% at 50% 115%,#3a1c07 0%,#211005 52%,#120801 100%)}
+.campfire:before{content:"";position:absolute;left:0;right:0;top:0;height:16%;
+ background:linear-gradient(180deg,rgba(138,85,36,.0),rgba(18,8,1,.55))}
+.fireGlow{position:absolute;left:18%;right:18%;bottom:-12%;height:72%;border-radius:50%;
+ background:radial-gradient(50% 60% at 50% 70%,rgba(255,190,70,.85),rgba(249,115,22,.45) 48%,transparent 74%);
+ filter:blur(6px);animation:glowPulse 1.4s ease-in-out infinite alternate}
+@keyframes glowPulse{from{opacity:.75;transform:scale(.96)}to{opacity:1;transform:scale(1.05)}}
+.bigFlames i{position:absolute;bottom:13%;left:50%;width:34%;height:76%;
+ border-radius:50% 50% 50% 50%/64% 64% 36% 36%;transform-origin:50% 100%;
+ background:radial-gradient(50% 62% at 50% 80%,#fffbe0 0%,#fde68a 26%,#fbbf24 46%,#f97316 70%,#dc2626 90%,transparent 100%);
+ animation:flick .45s ease-in-out infinite alternate;mix-blend-mode:screen}
+.bigFlames i:nth-child(1){transform:translateX(-118%) scale(.72) rotate(-11deg);animation-delay:-.15s}
+.bigFlames i:nth-child(2){transform:translateX(-78%) scale(.94) rotate(-5deg);animation-delay:-.4s}
+.bigFlames i:nth-child(3){transform:translateX(-50%) scale(1.12);animation-delay:-.05s}
+.bigFlames i:nth-child(4){transform:translateX(-22%) scale(.96) rotate(5deg);animation-delay:-.3s}
+.bigFlames i:nth-child(5){transform:translateX(14%) scale(.74) rotate(11deg);animation-delay:-.5s}
+.bigFlames i:nth-child(6){transform:translateX(-64%) scale(.58) rotate(-3deg);height:92%;animation-delay:-.25s;
+ background:radial-gradient(50% 62% at 50% 80%,#fff 0%,#fef3c7 40%,#fb923c 74%,transparent 100%)}
+.bigFlames i:nth-child(7){transform:translateX(-36%) scale(.62) rotate(3deg);height:96%;animation-delay:-.45s;
+ background:radial-gradient(50% 62% at 50% 80%,#fff 0%,#fde68a 42%,#f59e0b 76%,transparent 100%)}
+.log{position:absolute;bottom:9%;left:19%;width:62%;height:6.2%;border-radius:99px;z-index:4;
+ background:repeating-linear-gradient(88deg,#2e1503 0 4cqw,#5a2f0c 4cqw 8cqw,#7c4315 8cqw 11cqw);
+ box-shadow:inset 0 1.2cqw 1.6cqw rgba(255,180,90,.45),0 1.6cqw 2.6cqw rgba(0,0,0,.65)}
+.log.l1{transform:rotate(13deg)}
+.log.l2{transform:rotate(-13deg);bottom:10.5%}
+.log.l3{width:48%;left:26%;bottom:6.5%;transform:rotate(3deg)}
+.log:after{content:"";position:absolute;right:-1%;top:8%;width:9%;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,#e8c48a 0 34%,#a9743a 36% 58%,#5a2f0c 62%)}
+.stones{position:absolute;left:2%;right:2%;bottom:-2%;height:17%;z-index:5;
+ background:
+  radial-gradient(9% 62% at 8% 72%,#8d7a68 0 58%,transparent 62%),
+  radial-gradient(11% 72% at 24% 82%,#6f5b4a 0 58%,transparent 62%),
+  radial-gradient(10% 66% at 42% 88%,#97836e 0 58%,transparent 62%),
+  radial-gradient(11% 72% at 60% 86%,#77624e 0 58%,transparent 62%),
+  radial-gradient(10% 66% at 78% 80%,#8d7a68 0 58%,transparent 62%),
+  radial-gradient(9% 60% at 93% 70%,#65513f 0 58%,transparent 62%)}
+.embers{position:absolute;inset:18% 8% 4%;z-index:6;pointer-events:none;opacity:.95;
+ background-image:radial-gradient(circle,#ffd98a 0 1.6px,transparent 2.4px),radial-gradient(circle,#fb923c 0 1.3px,transparent 2.1px);
+ background-size:17cqw 13cqw,23cqw 17cqw;background-position:2cqw 8cqw,9cqw 2cqw;
+ animation:embersUp 2.6s linear infinite}
+@keyframes embersUp{to{background-position:2cqw -5cqw,9cqw -15cqw}}
+
+/* menú de niveles a la derecha sobre la fogata, sin pedir nada */
+#tierMenu{position:absolute;right:2%;bottom:15.5%;width:35%;z-index:24;display:flex;flex-direction:column;gap:1.5cqw}
+.tier{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:2cqw;row-gap:.2cqw;background:rgba(18,12,8,.72);border:.4cqw solid rgba(255,214,150,.35);
+ border-radius:2.6cqw;padding:1.7cqw 2.4cqw;color:#fff;box-shadow:0 1.6cqw 3.4cqw rgba(0,0,0,.45);backdrop-filter:blur(3px)}
+.tier .tIcon{font-size:5.6cqw;line-height:1;grid-row:1/3}
+.tier .tName{font-weight:900;font-size:3.7cqw;white-space:nowrap}
+.tier .tCoins{font-weight:900;font-size:3.4cqw;color:#fcd34d;white-space:nowrap}
 </style>
 </head>
 <body>
 <main class="stage" id="stage">
   <div class="floor"></div>
   <div class="carpet"></div>
-  <div class="garland" aria-hidden="true">🌸🌿🌹🌿🌼🌿🌹🌿🌸</div>
-  <span class="sparkle" style="top:22%;left:4%;font-size:5cqw" aria-hidden="true">✦</span>
-  <span class="sparkle" style="top:30%;right:4%;font-size:6cqw;animation-delay:-.5s" aria-hidden="true">✦</span>
-  <span class="sparkle" style="top:52%;left:3%;font-size:4.4cqw;animation-delay:-1s" aria-hidden="true">✦</span>
-  <span class="sparkle" style="top:62%;right:3%;font-size:5.2cqw;animation-delay:-.8s" aria-hidden="true">✦</span>
-  <span class="sparkle" style="top:76%;left:12%;font-size:4.6cqw;animation-delay:-.3s" aria-hidden="true">✦</span>
-  <span class="sparkle" style="top:76%;right:12%;font-size:4.6cqw;animation-delay:-1.2s" aria-hidden="true">✦</span>
-
-  <header>
-    <h1>🌹 MANDA UNA <span class="rose">ROSA</span><br>Y SAL IMPRESO</h1>
-  </header>
 
   <div id="queue"></div>
   <div id="toast"></div>
@@ -344,29 +490,27 @@ header h1{text-shadow:0 .4cqw 0 #ffe9ad}
   <div class="paperWrap" id="paperWrap">
     <section class="paper" id="paper">
       <div class="roll" id="roll">
-        <div id="waiting">
-          <div class="wRose">🌹</div>
-          <div class="wTitle">Tu foto saldrá aquí</div>
-          <div class="wSub">Manda una rosa y la máquina<br>te imprime en el papel</div>
-          <div class="wFlowers">🌸 ✨ 🌹 ✨ 🌸</div>
-        </div>
+        <div id="waiting"><div class="wRose">🌸</div></div>
         <div id="feed"></div>
       </div>
       <div class="shine"></div><div id="scan"></div><div class="paperCurve" aria-hidden="true"></div>
     </section>
   </div>
+  <!-- fogata grande abajo + menú de niveles a la derecha -->
+  <div class="campfire" aria-hidden="true">
+    <div class="fireGlow"></div>
+    <div class="bigFlames"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="log l1"></div><div class="log l2"></div><div class="log l3"></div>
+    <div class="stones"></div><div class="embers"></div>
+  </div>
+  <div id="tierMenu" aria-hidden="true">
+    <div class="tier"><span class="tIcon">🌹</span><span class="tName">Print</span><span class="tCoins">🪙 1</span></div>
+    <div class="tier"><span class="tIcon">🍩</span><span class="tName">Big</span><span class="tCoins">🪙 30</span></div>
+    <div class="tier"><span class="tIcon">🌌</span><span class="tName">Legendary VIP</span><span class="tCoins">🪙 100</span></div>
+  </div>
 
-  <!-- chimeneas a los lados -->
-  <div class="fireplace l" aria-hidden="true"><div class="mouth flames"><i></i><i></i><i></i><i></i><i></i><div class="logs"></div></div></div>
-  <div class="fireplace r" aria-hidden="true"><div class="mouth flames"><i></i><i></i><i></i><i></i><i></i><div class="logs"></div></div></div>
 
   <div id="chats"></div>
-
-  <div id="rules" aria-label="Cómo participar">
-    <div class="rule main"><div class="icon">🌹</div><b>ROSA</b><span>te imprimo</span></div>
-    <div class="rule"><div class="icon">🔁</div><b>COMPARTIR</b><span>sale tu nombre</span></div>
-    <div class="rule"><div class="icon">❤️</div><b>LIKE</b><span>corazones</span></div>
-  </div>
 
   <canvas id="fx"></canvas>
   <button id="musicFab" title="Música">🎵</button>
@@ -376,7 +520,15 @@ header h1{text-shadow:0 .4cqw 0 #ffe9ad}
     <div class="row">
       <input id="user" placeholder="@tu_usuario_tiktok" autocomplete="off">
       <button id="connect">Conectar</button>
+      <button id="disconnectBtn" style="background:#8a5a24">Parar</button>
     </div>
+    <div id="stateLine"><span id="stateDot"></span><span id="stateText">Desconectado</span></div>
+    <div class="settings">
+      <label>🍩 Big desde (monedas)<input id="bigCoins" type="number" min="1" value="30"></label>
+      <label>🌌 Legendary VIP desde<input id="legendaryCoins" type="number" min="2" value="100"></label>
+      <button class="alt" id="settingsBtn" style="align-self:flex-end;background:#fde68a;color:#5b2a0c;border:.45cqw solid #e8b36a">Aplicar</button>
+    </div>
+    <div id="eventLog"><div>Registro: aquí sale cada evento que entra.</div></div>
     <div class="test">
       <button data-t="rose">🌹 Rosa</button>
       <button data-t="big">🎁 BIG</button>
@@ -390,7 +542,7 @@ header h1{text-shadow:0 .4cqw 0 #ffe9ad}
       <button class="alt" id="liveBtn">📺 Modo live</button>
       <button class="alt" id="fsBtn">⛶ Pantalla completa</button>
     </div>
-    <div id="status">Papel en blanco esperando. Toca Rosa varias veces: las tarjetas salen en dos columnas, bajan por la hoja y se doblan en la curva. La música suena al primer toque 🎵 Nunca pongas tu contraseña.</div>
+    <div id="status">Papel en blanco. Prueba los botones: las tarjetas salen en dos columnas, bajan por la hoja y se doblan en la curva. La música suena al primer toque 🎵 Nunca pongas tu contraseña.</div>
   </div>
 </main>
 
@@ -564,7 +716,7 @@ function makeCard(x){
     +'<div class="ovalWrap"><span class="crown">👑</span><img class="photo" alt=""></div>'
     +'<div class="pName"><span class="heartDeco">❤</span> '+esc(x.name)+' <span class="heartDeco">❤</span></div>'
     +'<div class="pPhrase">'+esc(phrase)+'</div>'
-    +'<div class="pThanks">'+(tier==='follow'?'¡Gracias por seguirme!':'¡Gracias por tu regalo!')+'</div>'
+    +'<div class="pThanks">'+'¡Gracias!'+'</div>'
     +'<div class="pHearts">❤️ 🌹 ❤️</div>'
     +'<div class="pLevel">'+esc(tier==='legendary'?'★ LEGENDARY ★':tier==='big'?'★ VIP ★':tier==='follow'?'➕ NUEVO SEGUIDOR':'🌹 PRINT')+'</div>'
     +(x.coins?'<div><span class="pCoins">🪙 '+esc(x.coins)+' monedas</span></div>':'')
@@ -588,9 +740,7 @@ let colToggle=0;
 function ensureWaiting(){
   if(feed.children.length || queue.length || busy || $('waiting')) return;
   const w=document.createElement('div'); w.id='waiting';
-  w.innerHTML='<div class="wRose">🌹</div><div class="wTitle">Tu foto saldrá aquí</div>'
-    +'<div class="wSub">Manda una rosa y la máquina<br>te imprime en el papel</div>'
-    +'<div class="wFlowers">🌸 ✨ 🌹 ✨ 🌸</div>';
+  w.innerHTML='<div class="wRose">🌸</div>';
   roll.appendChild(w);
 }
 async function next(){
@@ -665,14 +815,14 @@ function onLike(name, avatar, count){
   hearts(Math.min(3+(count||1),16));
   const now=Date.now();
   if(name && now-lastLikeNotice>5000){ lastLikeNotice=now;
-    queueNotice(name, avatar, '❤️ ¡Dio like! Manda 🌹 y sales impreso'); }
+    queueNotice(name, avatar, '❤️'); }
 }
 let lastChatNotice=0;
 function onChat(name, avatar, text){
   chatBubble(name,avatar,text);
   const now=Date.now();
   if(name && now-lastChatNotice>4500){ lastChatNotice=now;
-    queueNotice(name, avatar, '💬 ¡Comentó! Manda 🌹 y sales impreso'); }
+    queueNotice(name, avatar, '💬'); }
 }
 function onFollow(name, avatar){
   toast('➕ ¡Nuevo seguidor! @'+name); hearts(6);
@@ -684,40 +834,76 @@ function test(t){
   ac();
   const d=demos[n++%demos.length];
   if(t==='rose') enqueue({name:d[0],avatar:d[1],kind:'rose',level:'🌹 PRINT',coins:1});
-  if(t==='big') enqueue({name:d[0],avatar:d[1],kind:'big',level:'★ VIP ★',coins:50});
-  if(t==='legendary') enqueue({name:d[0],avatar:d[1],kind:'legendary',level:'★ LEGENDARY ★',coins:500});
+  if(t==='big') enqueue({name:d[0],avatar:d[1],kind:'big',level:'★ BIG ★',coins:30});
+  if(t==='legendary') enqueue({name:d[0],avatar:d[1],kind:'legendary',level:'★ LEGENDARY VIP ★',coins:100});
   if(t==='like') onLike(d[0],d[1],12);
   if(t==='follow') onFollow(d[0],d[1]);
   if(t==='share') onShare(d[0]);
-  if(t==='chat') onChat(d[0],d[1],['¡Hola! 🙌','Quiero salir impreso 🌹','¡Qué bonito se ve! ☀️','Saludos desde la live ❤️'][n%4]);
+  if(t==='chat') onChat(d[0],d[1],['¡Hola! 🙌','¡Qué bonito! 🌸','¡Qué bonito se ve! ☀️','Saludos desde la live ❤️'][n%4]);
 }
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>test(b.dataset.t));
 
-/* ---------- música de fondo generada en la página (sin archivos) ---------- */
+/* ---------- música emocionante generada en la página (sin archivos, sin copyright) ----------
+   Ritmo alegre tipo fiesta a 128 BPM: bajo pulsante, bombo y platillo
+   sintetizados, arpegio brillante y melodía pegajosa. Volumen bajo. */
 let musicOn=true, musicTimer=null, musicStep=0, musicGain=null;
-const CHORDS=[[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66],[164.81,196,246.94]]; /* Am F G Em */
-const MELODY=[440,523.25,659.25,523.25,587.33,523.25,440,392];
+const BAR_MS=1875; /* 128 BPM, compás de 4 tiempos */
+const CHORDS=[ /* Do Sol La-menor Fa: progresión alegre */
+  {bass:130.81, notes:[261.63,329.63,392.00,523.25]},
+  {bass:98.00,  notes:[246.94,293.66,392.00,493.88]},
+  {bass:110.00, notes:[261.63,329.63,440.00,523.25]},
+  {bass:87.31,  notes:[174.61,261.63,349.23,440.00]}
+];
+const MELODY=[659.25,783.99,659.25,587.33,659.25,783.99,880.00,783.99,
+              659.25,587.33,523.25,587.33,659.25,659.25,587.33,523.25];
 function musicNote(freq, t, dur, vol, type){
   const a=ac(), o=a.createOscillator(), g=a.createGain();
   o.type=type||'triangle'; o.frequency.value=freq;
   g.gain.setValueAtTime(.0001,t);
-  g.gain.exponentialRampToValueAtTime(vol,t+.06);
+  g.gain.exponentialRampToValueAtTime(vol,t+.03);
   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g); g.connect(musicGain); o.start(t); o.stop(t+dur+.05);
+}
+function kick(t){
+  const a=ac(), o=a.createOscillator(), g=a.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(150,t);
+  o.frequency.exponentialRampToValueAtTime(48,t+.12);
+  g.gain.setValueAtTime(.16,t);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+  o.connect(g); g.connect(musicGain); o.start(t); o.stop(t+.18);
+}
+function hat(t, open){
+  const a=ac(), dur=open?.16:.05;
+  const buf=a.createBuffer(1,a.sampleRate*dur,a.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const src=a.createBufferSource(); src.buffer=buf;
+  const hp=a.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=7000;
+  const g=a.createGain(); g.gain.value=open?.045:.03;
+  src.connect(hp); hp.connect(g); g.connect(musicGain); src.start(t);
 }
 function scheduleMusic(){
   if(!musicOn) return;
   const a=ac();
-  if(!musicGain){ musicGain=a.createGain(); musicGain.gain.value=.55; musicGain.connect(a.destination); }
-  const t=a.currentTime+.05, bar=musicStep%4, chord=CHORDS[bar];
-  chord.forEach(f=>musicNote(f,t,2.1,.045,'sine'));            /* colchón suave */
-  musicNote(chord[0]/2,t,2.1,.06,'sine');                      /* bajo */
-  for(let i=0;i<4;i++) musicNote(MELODY[(musicStep*2+i)%MELODY.length], t+i*.5, .55, .05, 'triangle');
+  if(!musicGain){ musicGain=a.createGain(); musicGain.gain.value=.38; musicGain.connect(a.destination); }
+  const t=a.currentTime+.06, beat=BAR_MS/4000, chord=CHORDS[musicStep%4];
+  for(let i=0;i<4;i++){ /* bombo en cada tiempo: empuje de fiesta */
+    kick(t+i*beat);
+    hat(t+i*beat+beat/2, i===3); /* platillo a contratiempo */
+  }
+  for(let i=0;i<8;i++) /* bajo pulsante en corcheas */
+    musicNote(chord.bass*(i%4===3?1.5:1), t+i*beat/2, beat/2, .085, 'triangle');
+  chord.notes.forEach((f,i)=> /* arpegio brillante que sube */
+    musicNote(f*2, t+i*beat, beat*.95, .032, 'sine'));
+  for(let i=0;i<4;i++) /* melodía pegajosa encima */
+    musicNote(MELODY[(musicStep*4+i)%MELODY.length], t+i*beat, beat*.92, .055, 'square');
+  if(musicStep%4===3) /* remate alegre al cerrar la vuelta */
+    [523.25,659.25,783.99].forEach((f,i)=>musicNote(f,t+beat*3+i*.09,.34,.05,'triangle'));
   musicStep++;
 }
 function startMusic(){
   if(!musicOn || musicTimer) return;
-  try{ ac(); scheduleMusic(); musicTimer=setInterval(scheduleMusic,2000); }catch(e){}
+  try{ ac(); scheduleMusic(); musicTimer=setInterval(scheduleMusic,BAR_MS); }catch(e){}
 }
 function stopMusic(){ clearInterval(musicTimer); musicTimer=null; }
 function setMusic(on){
@@ -761,7 +947,7 @@ $('connect').onclick=async()=>{
     const r=await fetch('/connect?user='+encodeURIComponent(u));
     const j=await r.json();
     if(!r.ok) throw new Error(j.error||'No conectó');
-    $('status').textContent='✅ Conectado a @'+u+'. Esperando regalos…';
+    $('status').textContent='✅ Conectado a @'+u+'.';
     toast('✅ Conectado a @'+u);
     setTimeout(()=>document.body.classList.add('live'),900);
   }catch(e){
