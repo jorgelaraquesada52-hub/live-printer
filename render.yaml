@@ -1,0 +1,13 @@
+# Blueprint de Render (plan gratis, sin tarjeta).
+# Render lee este archivo desde el repo y crea el servicio solo.
+services:
+  - type: web
+    name: live-printer-jorge
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production

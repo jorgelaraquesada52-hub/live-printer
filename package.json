@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "tiktok-live-connector": "^2.0.0"
+  },
+  "name": "live-printer-jorge",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  }
+}
